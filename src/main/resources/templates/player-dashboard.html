@@ -1,0 +1,1334 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Player Dashboard | DBS Cricket Hub</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #07131d;
+            --sidebar: #091a26;
+            --panel: #102535;
+            --panel-light: #153044;
+            --green: #b8f36b;
+            --blue: #38bdf8;
+            --purple: #c4b5fd;
+            --orange: #fbbf69;
+            --text: #f1f5f9;
+            --muted: #91a4b5;
+            --border: rgba(255,255,255,0.09);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .topbar {
+            min-height: 78px;
+            padding: 14px 5%;
+            background: var(--sidebar);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-icon {
+            width: 44px;
+            height: 44px;
+            display: grid;
+            place-items: center;
+            background: rgba(184,243,107,0.12);
+            border: 1px solid rgba(184,243,107,0.25);
+            border-radius: 12px;
+            font-size: 24px;
+        }
+
+        .brand h2 {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 25px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .brand h2 span { color: var(--green); }
+
+        .brand p {
+            color: var(--muted);
+            font-size: 10px;
+            margin-top: 3px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .role-badge {
+            color: var(--green);
+            background: rgba(184,243,107,0.09);
+            border: 1px solid rgba(184,243,107,0.22);
+            padding: 8px 13px;
+            border-radius: 25px;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 1px;
+        }
+
+        .logout {
+            background: transparent;
+            color: #fca5a5;
+            border: 1px solid rgba(248,113,113,0.35);
+            padding: 10px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 700;
+            transition: 0.2s;
+        }
+
+        .logout:hover {
+            background: #7f1d1d;
+            color: white;
+        }
+
+        main {
+            width: min(1250px, 94%);
+            margin: 35px auto;
+        }
+
+        .eyebrow {
+            color: var(--green);
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        .welcome {
+            position: relative;
+            overflow: hidden;
+            padding: 36px;
+            border-radius: 17px;
+            border: 1px solid rgba(184,243,107,0.17);
+            background:
+                    radial-gradient(circle at 90% 20%, rgba(184,243,107,0.13), transparent 30%),
+                    linear-gradient(120deg, #102c3c, #102535 65%, #142f3a);
+            margin-bottom: 30px;
+        }
+
+        .welcome::after {
+            content: "🏏";
+            position: absolute;
+            right: 7%;
+            top: 50%;
+            transform: translateY(-50%) rotate(-18deg);
+            font-size: 110px;
+            opacity: 0.12;
+            pointer-events: none;
+        }
+
+        .welcome h1 {
+            position: relative;
+            z-index: 1;
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: clamp(34px, 5vw, 48px);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .welcome h1 span { color: var(--green); }
+
+        .welcome p {
+            position: relative;
+            z-index: 1;
+            max-width: 700px;
+            color: #b5c5d1;
+            font-size: 13px;
+            line-height: 1.8;
+            margin-top: 10px;
+        }
+
+        .welcome .welcome-profile {
+            color: var(--green);
+            font-weight: 700;
+        }
+
+        .status {
+            position: relative;
+            z-index: 1;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            margin-top: 17px;
+            padding: 8px 12px;
+            border-radius: 20px;
+            background: rgba(184,243,107,0.10);
+            border: 1px solid rgba(184,243,107,0.20);
+            color: var(--green);
+            font-size: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+        }
+
+        .status-unlinked {
+            background: rgba(251,191,105,0.10);
+            border-color: rgba(251,191,105,0.25);
+            color: var(--orange);
+        }
+
+        .section-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin: 35px 0 17px;
+        }
+
+        .section-heading h2 {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 27px;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+        }
+
+        .section-heading p {
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 5px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 15px;
+        }
+
+        .stat-card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            transition: 0.2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            border-color: rgba(184,243,107,0.3);
+        }
+
+        .stat-label {
+            color: var(--muted);
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+
+        .stat-value {
+            display: block;
+            margin-top: 11px;
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 35px;
+            font-weight: 700;
+        }
+
+        .stat-card.green .stat-value { color: var(--green); }
+        .stat-card.blue .stat-value { color: var(--blue); }
+        .stat-card.purple .stat-value { color: var(--purple); }
+        .stat-card.orange .stat-value { color: var(--orange); }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .panel {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 23px;
+            min-width: 0;
+        }
+
+        .panel-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .panel-icon {
+            width: 42px;
+            height: 42px;
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+            background: rgba(184,243,107,0.10);
+            border: 1px solid rgba(184,243,107,0.17);
+            border-radius: 11px;
+            font-size: 21px;
+        }
+
+        .panel-header h3 {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 23px;
+            text-transform: uppercase;
+        }
+
+        .panel-header p {
+            color: var(--muted);
+            font-size: 10px;
+            margin-top: 3px;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 15px;
+            padding: 13px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .info-row:last-child { border-bottom: none; }
+
+        .info-label {
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .info-value {
+            max-width: 65%;
+            text-align: right;
+            color: var(--text);
+            font-size: 12px;
+            font-weight: 600;
+            overflow-wrap: anywhere;
+        }
+
+        .muted-value {
+            color: var(--muted);
+            font-weight: 400;
+        }
+
+        .team-description {
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.8;
+            margin-top: 16px;
+        }
+
+        .fielding-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+            margin-top: 17px;
+        }
+
+        .fielding-item {
+            padding: 16px 10px;
+            background: var(--panel-light);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .fielding-item strong {
+            display: block;
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 27px;
+            color: var(--purple);
+        }
+
+        .fielding-item span {
+            display: block;
+            color: var(--muted);
+            font-size: 9px;
+            margin-top: 5px;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+        }
+
+        .empty-state {
+            background: rgba(56,189,248,0.06);
+            border: 1px solid rgba(56,189,248,0.17);
+            border-radius: 10px;
+            padding: 19px;
+            color: #b5c5d1;
+            font-size: 12px;
+            line-height: 1.8;
+        }
+
+        /* UPCOMING MATCHES */
+
+        .matches-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .match-card {
+            position: relative;
+            overflow: hidden;
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 21px;
+            transition: 0.2s;
+        }
+
+        .match-card:hover {
+            transform: translateY(-3px);
+            border-color: rgba(184,243,107,0.35);
+        }
+
+        .match-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--green);
+        }
+
+        .match-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .match-format {
+            color: var(--blue);
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .match-status {
+            color: var(--green);
+            background: rgba(184,243,107,0.09);
+            border: 1px solid rgba(184,243,107,0.2);
+            border-radius: 20px;
+            padding: 6px 10px;
+            font-size: 9px;
+            font-weight: 800;
+        }
+
+        .match-teams {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .match-team { min-width: 0; }
+        .match-team:last-child { text-align: right; }
+
+        .match-team small {
+            display: block;
+            color: var(--muted);
+            font-size: 9px;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+        }
+
+        .match-team strong {
+            display: block;
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 20px;
+            overflow-wrap: anywhere;
+        }
+
+        .versus {
+            color: var(--green);
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 18px;
+            font-weight: 800;
+        }
+
+        .match-details {
+            border-top: 1px solid var(--border);
+            padding-top: 13px;
+            display: grid;
+            gap: 10px;
+        }
+
+        .match-detail {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .match-detail span {
+            color: var(--text);
+            font-weight: 600;
+        }
+
+        /* MATCH HISTORY */
+
+        .history-list {
+            display: grid;
+            gap: 15px;
+        }
+
+        .history-card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 22px;
+            transition: 0.2s;
+        }
+
+        .history-card:hover {
+            border-color: rgba(56,189,248,0.35);
+            transform: translateY(-2px);
+        }
+
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 17px;
+        }
+
+        .history-header h3 {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 23px;
+        }
+
+        .history-header p {
+            color: var(--muted);
+            font-size: 10px;
+            margin-top: 5px;
+        }
+
+        .result-badge {
+            background: rgba(56,189,248,0.09);
+            color: var(--blue);
+            border: 1px solid rgba(56,189,248,0.2);
+            border-radius: 20px;
+            padding: 7px 11px;
+            font-size: 9px;
+            font-weight: 800;
+        }
+
+        .history-score {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            flex-wrap: wrap;
+            padding: 15px;
+            background: var(--panel-light);
+            border-radius: 10px;
+            margin-bottom: 16px;
+        }
+
+        .history-score div {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .history-score small {
+            color: var(--muted);
+            font-size: 9px;
+            text-transform: uppercase;
+        }
+
+        .history-score strong {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 20px;
+        }
+
+        .history-performance {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .history-stat {
+            background: rgba(255,255,255,0.035);
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            padding: 13px 8px;
+            text-align: center;
+        }
+
+        .history-stat strong {
+            display: block;
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 24px;
+            color: var(--green);
+        }
+
+        .history-stat span {
+            display: block;
+            color: var(--muted);
+            font-size: 9px;
+            margin-top: 4px;
+            text-transform: uppercase;
+        }
+
+        .quick-links {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 15px;
+            margin-top: 18px;
+        }
+
+        .quick-link {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 17px;
+            transition: 0.2s;
+        }
+
+        .quick-link:hover {
+            background: var(--panel-light);
+            border-color: rgba(184,243,107,0.35);
+            transform: translateY(-2px);
+        }
+
+        .quick-link-icon {
+            width: 39px;
+            height: 39px;
+            display: grid;
+            place-items: center;
+            background: rgba(184,243,107,0.10);
+            border-radius: 10px;
+            font-size: 18px;
+        }
+
+        .quick-link strong {
+            display: block;
+            font-size: 11px;
+        }
+
+        .quick-link span {
+            display: block;
+            color: var(--muted);
+            font-size: 9px;
+            margin-top: 4px;
+        }
+
+        .access-notice {
+            margin-top: 30px;
+            padding: 19px 22px;
+            background: rgba(56,189,248,0.06);
+            border: 1px solid rgba(56,189,248,0.18);
+            border-left: 4px solid var(--blue);
+            border-radius: 10px;
+        }
+
+        .access-notice h3 {
+            color: var(--blue);
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 21px;
+            text-transform: uppercase;
+            margin-bottom: 7px;
+        }
+
+        .access-notice p {
+            color: #b5c5d1;
+            font-size: 11px;
+            line-height: 1.8;
+        }
+
+        footer {
+            border-top: 1px solid var(--border);
+            text-align: center;
+            padding: 25px;
+            margin-top: 55px;
+            color: #718697;
+            font-size: 10px;
+            letter-spacing: 1px;
+        }
+
+        @media (max-width: 900px) {
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .quick-links { grid-template-columns: 1fr; }
+            .matches-grid { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 650px) {
+            .topbar { padding: 15px 4%; }
+
+            .header-right {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            main { margin: 25px auto; }
+            .welcome { padding: 25px 21px; }
+            .welcome::after { display: none; }
+            .content-grid { grid-template-columns: 1fr; }
+            .fielding-grid { grid-template-columns: repeat(3, 1fr); }
+            .history-performance { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        @media (max-width: 380px) {
+            .stats-grid { grid-template-columns: 1fr; }
+
+            .info-row {
+                flex-direction: column;
+                gap: 6px;
+            }
+
+            .info-value {
+                max-width: 100%;
+                text-align: left;
+            }
+
+            .match-team strong { font-size: 17px; }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="topbar">
+    <div class="brand">
+        <div class="brand-icon">🏏</div>
+        <div>
+            <h2>DBS <span>CRICKET HUB</span></h2>
+            <p>Cricket Club Management System</p>
+        </div>
+    </div>
+
+    <div class="header-right">
+        <span class="role-badge">PLAYER PORTAL</span>
+        <form th:action="@{/logout}" method="post">
+            <button class="logout" type="submit">↪ Logout</button>
+        </form>
+    </div>
+</header>
+
+<main>
+
+    <!-- WELCOME -->
+
+    <section class="welcome">
+        <div class="eyebrow">Personal Cricket Hub</div>
+
+        <h1>
+            Welcome,
+            <span th:text="${username}">Player</span>!
+        </h1>
+
+        <p th:if="${playerLinked}" class="welcome-profile">
+            Your cricket profile:
+            <strong th:text="${player.fullName}">Player Name</strong>
+        </p>
+
+        <p th:if="${playerLinked}">
+            Your personal cricket workspace. Follow your performances,
+            review your player information and stay connected with your team.
+        </p>
+
+        <p th:unless="${playerLinked}">
+            Your account has not yet been connected to a player profile.
+            Please contact your club administrator to complete the linking process.
+        </p>
+
+        <span th:if="${playerLinked}" class="status">
+            ● Player Profile Linked
+        </span>
+
+        <span th:unless="${playerLinked}" class="status status-unlinked">
+            ● Profile Not Linked
+        </span>
+    </section>
+
+    <!-- PLAYER LINK WARNING -->
+
+    <section th:unless="${playerLinked}" class="empty-state">
+        <strong>Player profile required</strong><br>
+        Your login account is active, but no player record is linked to it yet.
+        Your personal statistics and team information will appear here after
+        the administrator links your account.
+    </section>
+
+    <div th:if="${playerLinked}">
+
+        <!-- PERFORMANCE OVERVIEW -->
+
+        <section class="section-heading">
+            <div>
+                <h2>Performance Overview</h2>
+                <p>Your career figures from recorded match performances.</p>
+            </div>
+        </section>
+
+        <section class="stats-grid">
+            <div class="stat-card green">
+                <span class="stat-label">Total Runs</span>
+                <strong class="stat-value" th:text="${statistics.totalRuns}">0</strong>
+            </div>
+
+            <div class="stat-card blue">
+                <span class="stat-label">Total Wickets</span>
+                <strong class="stat-value" th:text="${statistics.totalWickets}">0</strong>
+            </div>
+
+            <div class="stat-card purple">
+                <span class="stat-label">Batting Average</span>
+                <strong class="stat-value"
+                        th:text="${#numbers.formatDecimal(statistics.battingAverage, 1, 2)}">0.00</strong>
+            </div>
+
+            <div class="stat-card orange">
+                <span class="stat-label">Strike Rate</span>
+                <strong class="stat-value"
+                        th:text="${#numbers.formatDecimal(statistics.strikeRate, 1, 2)}">0.00</strong>
+            </div>
+        </section>
+
+        <!-- PROFILE AND TEAM -->
+
+        <section class="section-heading">
+            <div>
+                <h2>My Cricket Centre</h2>
+                <p>Your registered player and team information.</p>
+            </div>
+        </section>
+
+        <section class="content-grid">
+
+            <!-- PLAYER PROFILE -->
+
+            <div class="panel" id="my-profile">
+                <div class="panel-header">
+                    <div class="panel-icon">👤</div>
+                    <div>
+                        <h3>My Profile</h3>
+                        <p>Your registered cricket information</p>
+                    </div>
+                </div>
+
+                <div class="info-row">
+                    <span class="info-label">Full Name</span>
+                    <span class="info-value" th:text="${player.fullName}">Player Name</span>
+                </div>
+
+                <div class="info-row">
+                    <span class="info-label">Email</span>
+                    <span class="info-value" th:text="${player.email}">Email</span>
+                </div>
+
+                <div class="info-row">
+                    <span class="info-label">Phone</span>
+                    <span class="info-value"
+                          th:classappend="${player.phone == null or #strings.isEmpty(player.phone)} ? 'muted-value' : ''"
+                          th:text="${player.phone != null and !#strings.isEmpty(player.phone) ? player.phone : 'Not provided'}">
+                        Phone
+                    </span>
+                </div>
+
+                <div class="info-row">
+                    <span class="info-label">Playing Role</span>
+                    <span class="info-value" th:text="${player.playingRole}">Playing Role</span>
+                </div>
+
+                <div class="info-row">
+                    <span class="info-label">Batting Style</span>
+                    <span class="info-value"
+                          th:text="${player.battingStyle != null and !#strings.isEmpty(player.battingStyle) ? player.battingStyle : 'Not specified'}">
+                        Batting Style
+                    </span>
+                </div>
+
+                <div class="info-row">
+                    <span class="info-label">Bowling Style</span>
+                    <span class="info-value"
+                          th:text="${player.bowlingStyle != null and !#strings.isEmpty(player.bowlingStyle) ? player.bowlingStyle : 'Not specified'}">
+                        Bowling Style
+                    </span>
+                </div>
+            </div>
+
+            <!-- TEAM INFORMATION -->
+
+            <div class="panel" id="my-team">
+                <div class="panel-header">
+                    <div class="panel-icon">🏆</div>
+                    <div>
+                        <h3>My Team</h3>
+                        <p>Your current team information</p>
+                    </div>
+                </div>
+
+                <div th:if="${player.team != null}">
+                    <div class="info-row">
+                        <span class="info-label">Team Name</span>
+                        <span class="info-value" th:text="${player.team.teamName}">Team Name</span>
+                    </div>
+
+                    <div class="info-row">
+                        <span class="info-label">Category</span>
+                        <span class="info-value" th:text="${player.team.category}">Category</span>
+                    </div>
+
+                    <div class="info-row">
+                        <span class="info-label">Coach</span>
+                        <span class="info-value"
+                              th:text="${player.team.coachName != null and !#strings.isEmpty(player.team.coachName) ? player.team.coachName : 'Not assigned'}">
+                            Coach
+                        </span>
+                    </div>
+
+                    <p class="team-description"
+                       th:text="${player.team.description != null and !#strings.isEmpty(player.team.description) ? player.team.description : 'No team description available.'}">
+                        Team description
+                    </p>
+                </div>
+
+                <div th:if="${player.team == null}" class="empty-state">
+                    You are not currently assigned to a team.
+                    Contact your coach or administrator for team assignment.
+                </div>
+            </div>
+
+        </section>
+
+        <!-- UPCOMING MATCHES -->
+
+        <section class="section-heading" id="upcoming-matches">
+            <div>
+                <h2>Upcoming Matches</h2>
+                <p>Your team's scheduled fixtures. Stay ready for the next game.</p>
+            </div>
+        </section>
+
+        <div th:if="${player.team == null}" class="empty-state">
+            You are not currently assigned to a team.
+            Upcoming team fixtures will appear here after your team assignment.
+        </div>
+
+        <div th:if="${player.team != null}">
+
+            <div th:if="${#lists.isEmpty(upcomingMatches)}" class="empty-state">
+                <strong>No upcoming matches scheduled.</strong><br>
+                There are currently no upcoming fixtures for your team.
+                Check back later for new match announcements.
+            </div>
+
+            <section class="matches-grid"
+                     th:unless="${#lists.isEmpty(upcomingMatches)}">
+
+                <article class="match-card" th:each="match : ${upcomingMatches}">
+
+                    <div class="match-top">
+                        <span class="match-format"
+                              th:text="${match.matchType != null and !#strings.isEmpty(match.matchType) ? match.matchType : 'Match'}">
+                            Match Format
+                        </span>
+
+                        <span class="match-status">UPCOMING</span>
+                    </div>
+
+                    <div class="match-teams">
+                        <div class="match-team">
+                            <small>Home</small>
+                            <strong th:text="${match.homeTeam.teamName}">Home Team</strong>
+                        </div>
+
+                        <span class="versus">VS</span>
+
+                        <div class="match-team">
+                            <small>Away</small>
+                            <strong th:text="${match.awayTeam.teamName}">Away Team</strong>
+                        </div>
+                    </div>
+
+                    <div class="match-details">
+                        <div class="match-detail">
+                            📅 Match Date:
+                            <span th:text="${#temporals.format(match.matchDate, 'EEE, dd MMM yyyy')}">
+                                Match Date
+                            </span>
+                        </div>
+
+                        <div class="match-detail">
+                            📍 Venue:
+                            <span th:text="${match.venue}">Match Venue</span>
+                        </div>
+
+                        <div class="match-detail">
+                            🏏 Your Fixture:
+                            <span th:text="${match.homeTeam.id == player.team.id ? 'Home Match' : 'Away Match'}">
+                                Home or Away
+                            </span>
+                        </div>
+                    </div>
+
+                </article>
+            </section>
+        </div>
+
+        <!-- MATCH HISTORY -->
+
+        <section class="section-heading" id="match-history">
+            <div>
+                <h2>Match History</h2>
+                <p>Your individual performances in previously recorded matches.</p>
+            </div>
+        </section>
+
+        <div th:if="${#lists.isEmpty(matchHistory)}" class="empty-state">
+            <strong>No match history available yet.</strong><br>
+            Your individual match performances will appear here
+            once your coach or administrator records them.
+        </div>
+
+        <section class="history-list"
+                 th:unless="${#lists.isEmpty(matchHistory)}">
+
+            <article class="history-card"
+                     th:each="performance : ${matchHistory}">
+
+                <div class="history-header">
+                    <div>
+                        <h3>
+                            <span th:text="${performance.cricketMatch.homeTeam.teamName}">Home Team</span>
+                            vs
+                            <span th:text="${performance.cricketMatch.awayTeam.teamName}">Away Team</span>
+                        </h3>
+
+                        <p>
+                            📅
+                            <span th:text="${#temporals.format(performance.cricketMatch.matchDate, 'dd MMM yyyy')}">
+                                Match Date
+                            </span>
+                            &nbsp; | &nbsp;
+                            🏏
+                            <span th:text="${performance.cricketMatch.matchType != null ? performance.cricketMatch.matchType : 'Match'}">
+                                Match Format
+                            </span>
+                        </p>
+                    </div>
+
+                    <span class="result-badge"
+                          th:text="${performance.cricketMatch.result != null and !#strings.isEmpty(performance.cricketMatch.result) ? performance.cricketMatch.result : 'Result not recorded'}">
+                        Match Result
+                    </span>
+                </div>
+
+                <div class="history-score">
+                    <div>
+                        <small>Home Score</small>
+                        <strong th:text="${performance.cricketMatch.homeScore != null ? performance.cricketMatch.homeScore : 'Not recorded'}">
+                            Home Score
+                        </strong>
+                    </div>
+
+                    <div>
+                        <small>Away Score</small>
+                        <strong th:text="${performance.cricketMatch.awayScore != null ? performance.cricketMatch.awayScore : 'Not recorded'}">
+                            Away Score
+                        </strong>
+                    </div>
+
+                    <div>
+                        <small>Venue</small>
+                        <strong th:text="${performance.cricketMatch.venue}">Match Venue</strong>
+                    </div>
+                </div>
+
+                <div class="panel-header">
+                    <div class="panel-icon">📊</div>
+                    <div>
+                        <h3>My Performance</h3>
+                        <p>Your recorded contribution in this match</p>
+                    </div>
+                </div>
+
+                <div class="history-performance">
+                    <div class="history-stat">
+                        <strong th:text="${performance.runs}">0</strong>
+                        <span>Runs</span>
+                    </div>
+
+                    <div class="history-stat">
+                        <strong th:text="${performance.ballsFaced}">0</strong>
+                        <span>Balls Faced</span>
+                    </div>
+
+                    <div class="history-stat">
+                        <strong th:text="${performance.fours}">0</strong>
+                        <span>Fours</span>
+                    </div>
+
+                    <div class="history-stat">
+                        <strong th:text="${performance.sixes}">0</strong>
+                        <span>Sixes</span>
+                    </div>
+
+                    <div class="history-stat">
+                        <strong th:text="${performance.wickets}">0</strong>
+                        <span>Wickets</span>
+                    </div>
+
+                    <div class="history-stat">
+                        <strong th:text="${performance.ballsBowled}">0</strong>
+                        <span>Balls Bowled</span>
+                    </div>
+
+                    <div class="history-stat">
+                        <strong th:text="${performance.catches}">0</strong>
+                        <span>Catches</span>
+                    </div>
+
+                    <div class="history-stat">
+                        <strong th:text="${performance.runOuts + performance.stumpings}">0</strong>
+                        <span>Run Outs + Stumpings</span>
+                    </div>
+                </div>
+
+                <p class="team-description" th:if="${performance.notOut}">
+                    ✓ You remained not out in this match.
+                </p>
+            </article>
+        </section>
+
+        <!-- BATTING AND BOWLING -->
+
+        <section class="section-heading">
+            <div>
+                <h2>Performance Breakdown</h2>
+                <p>More details from your recorded performances.</p>
+            </div>
+        </section>
+
+        <section class="content-grid">
+
+            <div class="panel">
+                <div class="panel-header">
+                    <div class="panel-icon">🏏</div>
+                    <div>
+                        <h3>Batting Statistics</h3>
+                        <p>Your batting contributions</p>
+                    </div>
+                </div>
+
+                <div class="info-row">
+                    <span class="info-label">Matches Played</span>
+                    <span class="info-value" th:text="${statistics.matchesPlayed}">0</span>
+                </div>
+
+                <div class="info-row">
+                    <span class="info-label">Innings Played</span>
+                    <span class="info-value" th:text="${statistics.inningsPlayed}">0</span>
+                </div>
+
+                <div class="info-row">
+                    <span class="info-label">Times Dismissed</span>
+                    <span class="info-value" th:text="${statistics.timesDismissed}">0</span>
+                </div>
+
+                <div class="info-row">
+                    <span class="info-label">Balls Faced</span>
+                    <span class="info-value" th:text="${statistics.totalBallsFaced}">0</span>
+                </div>
+
+                <div class="info-row">
+                    <span class="info-label">Fours</span>
+                    <span class="info-value" th:text="${statistics.totalFours}">0</span>
+                </div>
+
+                <div class="info-row">
+                    <span class="info-label">Sixes</span>
+                    <span class="info-value" th:text="${statistics.totalSixes}">0</span>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-header">
+                    <div class="panel-icon">🎯</div>
+                    <div>
+                        <h3>Bowling Statistics</h3>
+                        <p>Your bowling contributions</p>
+                    </div>
+                </div>
+
+                <div class="info-row">
+                    <span class="info-label">Wickets</span>
+                    <span class="info-value" th:text="${statistics.totalWickets}">0</span>
+                </div>
+
+                <div class="info-row">
+                    <span class="info-label">Overs Bowled</span>
+                    <span class="info-value" th:text="${statistics.oversBowled}">0.0</span>
+                </div>
+
+                <div class="info-row">
+                    <span class="info-label">Balls Bowled</span>
+                    <span class="info-value" th:text="${statistics.totalBallsBowled}">0</span>
+                </div>
+
+                <div class="info-row">
+                    <span class="info-label">Runs Conceded</span>
+                    <span class="info-value" th:text="${statistics.totalRunsConceded}">0</span>
+                </div>
+
+                <div class="info-row">
+                    <span class="info-label">Bowling Economy</span>
+                    <span class="info-value"
+                          th:text="${#numbers.formatDecimal(statistics.bowlingEconomy, 1, 2)}">0.00</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- FIELDING -->
+
+        <section class="panel" style="margin-top: 18px;">
+            <div class="panel-header">
+                <div class="panel-icon">🧤</div>
+                <div>
+                    <h3>Fielding Statistics</h3>
+                    <p>Your fielding contributions</p>
+                </div>
+            </div>
+
+            <div class="fielding-grid">
+                <div class="fielding-item">
+                    <strong th:text="${statistics.totalCatches}">0</strong>
+                    <span>Catches</span>
+                </div>
+
+                <div class="fielding-item">
+                    <strong th:text="${statistics.totalRunOuts}">0</strong>
+                    <span>Run Outs</span>
+                </div>
+
+                <div class="fielding-item">
+                    <strong th:text="${statistics.totalStumpings}">0</strong>
+                    <span>Stumpings</span>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- QUICK NAVIGATION -->
+
+    <section class="section-heading">
+        <div>
+            <h2>Quick Navigation</h2>
+            <p>Shortcuts to your player dashboard sections.</p>
+        </div>
+    </section>
+
+    <section class="quick-links">
+
+        <a href="#my-profile" class="quick-link" th:if="${playerLinked}">
+            <div class="quick-link-icon">👤</div>
+            <div>
+                <strong>My Profile</strong>
+                <span>View player details</span>
+            </div>
+        </a>
+
+        <a href="#my-team" class="quick-link" th:if="${playerLinked}">
+            <div class="quick-link-icon">🏆</div>
+            <div>
+                <strong>My Team</strong>
+                <span>View team information</span>
+            </div>
+        </a>
+
+        <a href="#upcoming-matches" class="quick-link" th:if="${playerLinked}">
+            <div class="quick-link-icon">📅</div>
+            <div>
+                <strong>Upcoming Matches</strong>
+                <span>View your team's fixtures</span>
+            </div>
+        </a>
+
+        <a href="#match-history" class="quick-link" th:if="${playerLinked}">
+            <div class="quick-link-icon">📋</div>
+            <div>
+                <strong>Match History</strong>
+                <span>Review previous performances</span>
+            </div>
+        </a>
+
+        <a href="#my-profile" class="quick-link" th:if="${playerLinked}">
+            <div class="quick-link-icon">📊</div>
+            <div>
+                <strong>My Statistics</strong>
+                <span>Review your performance figures</span>
+            </div>
+        </a>
+
+    </section>
+
+    <section class="access-notice">
+        <h3>🛡 Player Access & Security</h3>
+        <p>
+            Your dashboard displays information associated with your linked
+            player account. Player registration, team management, match
+            scheduling and performance recording remain restricted to
+            authorised administrators and coaches.
+        </p>
+    </section>
+
+</main>
+
+<footer>
+    DBS CRICKET HUB &nbsp; | &nbsp; PLAYER PORTAL
+</footer>
+
+</body>
+</html>

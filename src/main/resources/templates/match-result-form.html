@@ -1,0 +1,500 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Record Match Result | DBS Cricket Hub</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #07131d;
+            --sidebar: #091a26;
+            --panel: #102535;
+            --panel-light: #153044;
+            --green: #b8f36b;
+            --blue: #38bdf8;
+            --text: #f1f5f9;
+            --muted: #91a4b5;
+            --border: rgba(255,255,255,0.09);
+            --red: #fb7185;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+        }
+
+        .topbar {
+            min-height: 76px;
+            padding: 0 6%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--sidebar);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-icon {
+            width: 42px;
+            height: 42px;
+            display: grid;
+            place-items: center;
+            background: rgba(184,243,107,0.12);
+            border: 1px solid rgba(184,243,107,0.25);
+            border-radius: 12px;
+            font-size: 23px;
+        }
+
+        .brand-name {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 25px;
+            font-weight: 800;
+            letter-spacing: 1px;
+        }
+
+        .brand-name span {
+            color: var(--green);
+        }
+
+        .top-label {
+            color: var(--muted);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 2px;
+        }
+
+        .container {
+            width: min(760px, 90%);
+            margin: 45px auto;
+        }
+
+        .breadcrumb {
+            color: var(--muted);
+            font-size: 13px;
+            margin-bottom: 22px;
+        }
+
+        .breadcrumb a {
+            color: var(--green);
+            text-decoration: none;
+        }
+
+        .page-heading {
+            margin-bottom: 28px;
+        }
+
+        .eyebrow {
+            color: var(--green);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 2.5px;
+            text-transform: uppercase;
+            margin-bottom: 9px;
+        }
+
+        h1 {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: clamp(36px, 5vw, 46px);
+            line-height: 1;
+            text-transform: uppercase;
+        }
+
+        .subtitle {
+            color: var(--muted);
+            font-size: 14px;
+            margin-top: 12px;
+            line-height: 1.6;
+        }
+
+        .form-card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        .card-header {
+            padding: 23px 27px;
+            background: rgba(255,255,255,0.025);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .card-header h2 {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 23px;
+            text-transform: uppercase;
+        }
+
+        .card-header p {
+            color: var(--muted);
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        .form-body {
+            padding: 28px;
+        }
+
+        .scoreboard {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            gap: 15px;
+            padding: 24px;
+            margin-bottom: 30px;
+            background: linear-gradient(120deg, #102d35, #102535);
+            border: 1px solid rgba(184,243,107,0.15);
+            border-radius: 13px;
+            text-align: center;
+        }
+
+        .team h3 {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 22px;
+            text-transform: uppercase;
+            overflow-wrap: anywhere;
+        }
+
+        .team-label {
+            display: block;
+            color: var(--muted);
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            margin-bottom: 9px;
+        }
+
+        .versus {
+            color: var(--green);
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 27px;
+            font-weight: 800;
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 22px;
+            color: var(--green);
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+
+        .section-title::after {
+            content: "";
+            height: 1px;
+            flex: 1;
+            background: var(--border);
+        }
+
+        .form-group {
+            margin-bottom: 23px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 9px;
+            color: #dce6ee;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 13px 15px;
+            background: #0a1b28;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            font-size: 13px;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        input::placeholder, textarea::placeholder {
+            color: #617789;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--green);
+            box-shadow: 0 0 0 3px rgba(184,243,107,0.08);
+        }
+
+        select {
+            cursor: pointer;
+        }
+
+        select option {
+            background: var(--panel);
+            color: var(--text);
+        }
+
+        textarea {
+            min-height: 105px;
+            resize: vertical;
+            line-height: 1.6;
+        }
+
+        .form-hint {
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 7px;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 12px;
+            padding-top: 20px;
+            margin-top: 8px;
+            border-top: 1px solid var(--border);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 13px 20px;
+            border-radius: 9px;
+            border: 1px solid transparent;
+            font-family: 'Inter', sans-serif;
+            font-size: 13px;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+
+        .btn-primary {
+            background: var(--green);
+            color: #14210b;
+        }
+
+        .btn-primary:hover {
+            background: #d0ff91;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: var(--panel-light);
+            color: var(--text);
+            border-color: var(--border);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--blue);
+            color: var(--blue);
+        }
+
+        .footer {
+            padding: 25px 6%;
+            margin-top: 60px;
+            border-top: 1px solid var(--border);
+            color: var(--muted);
+            text-align: center;
+            font-size: 11px;
+        }
+
+        @media (max-width: 600px) {
+            .topbar {
+                padding: 0 5%;
+            }
+
+            .top-label {
+                display: none;
+            }
+
+            .container {
+                width: 92%;
+                margin: 30px auto;
+            }
+
+            .form-body {
+                padding: 20px;
+            }
+
+            .card-header {
+                padding: 20px;
+            }
+
+            .scoreboard {
+                gap: 8px;
+                padding: 17px 10px;
+            }
+
+            .team h3 {
+                font-size: 17px;
+            }
+
+            .form-actions {
+                flex-direction: column;
+            }
+
+            .form-actions .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="topbar">
+    <div class="brand">
+        <div class="brand-icon">🏏</div>
+        <div class="brand-name">DBS <span>CRICKET HUB</span></div>
+    </div>
+
+    <div class="top-label">MATCH RESULTS CENTRE</div>
+</header>
+
+<main class="container">
+
+    <div class="breadcrumb">
+        <a href="/">Dashboard</a> /
+        <a href="/matches">Match Management</a> /
+        Record Result
+    </div>
+
+    <section class="page-heading">
+        <div class="eyebrow">Match Day Reporting</div>
+        <h1>Record Match Result</h1>
+        <p class="subtitle">
+            Enter the final scores and result details for this fixture.
+        </p>
+    </section>
+
+    <section class="form-card">
+
+        <div class="card-header">
+            <h2>Final Match Report</h2>
+            <p>Update the official result of the fixture.</p>
+        </div>
+
+        <div class="form-body">
+
+            <div class="scoreboard">
+                <div class="team">
+                    <span class="team-label">HOME TEAM</span>
+                    <h3 th:text="${match.homeTeam.teamName}"></h3>
+                </div>
+
+                <div class="versus">VS</div>
+
+                <div class="team">
+                    <span class="team-label">AWAY TEAM</span>
+                    <h3 th:text="${match.awayTeam.teamName}"></h3>
+                </div>
+            </div>
+
+            <div class="section-title">Match Scores</div>
+
+            <form th:action="@{/matches/{id}/result(id=${match.id})}"
+                  method="post">
+
+                <div class="form-group">
+                    <label for="homeScore">Home Team Score</label>
+
+                    <input type="text"
+                           id="homeScore"
+                           name="homeScore"
+                           placeholder="Example: 165/7"
+                           required>
+
+                    <p class="form-hint">
+                        Enter the final score, including wickets if applicable.
+                    </p>
+                </div>
+
+                <div class="form-group">
+                    <label for="awayScore">Away Team Score</label>
+
+                    <input type="text"
+                           id="awayScore"
+                           name="awayScore"
+                           placeholder="Example: 142/9"
+                           required>
+                </div>
+
+                <div class="section-title">Official Result</div>
+
+                <div class="form-group">
+                    <label for="winner">Winning Team</label>
+
+                    <select id="winner" name="winner" required>
+                        <option value="">Select Winner</option>
+
+                        <option th:value="${match.homeTeam.teamName}"
+                                th:text="${match.homeTeam.teamName}">
+                        </option>
+
+                        <option th:value="${match.awayTeam.teamName}"
+                                th:text="${match.awayTeam.teamName}">
+                        </option>
+
+                        <option value="Draw">Draw</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="result">Match Result Description</label>
+
+                    <textarea id="result"
+                              name="result"
+                              rows="3"
+                              placeholder="Example: DBS First XI won by 23 runs"
+                              required></textarea>
+
+                    <p class="form-hint">
+                        Provide a short summary of how the match concluded.
+                    </p>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">
+                        ✓ Save Match Result
+                    </button>
+
+                    <a href="/matches" class="btn btn-secondary">
+                        Cancel
+                    </a>
+                </div>
+
+            </form>
+
+        </div>
+    </section>
+
+</main>
+
+<footer class="footer">
+    DBS CRICKET HUB · OFFICIAL MATCH REPORTING
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,864 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>User Management | DBS Cricket Hub</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #07131d;
+            --sidebar: #091a26;
+            --panel: #102535;
+            --panel-light: #153044;
+            --green: #b8f36b;
+            --blue: #38bdf8;
+            --purple: #c4b5fd;
+            --orange: #fbbf69;
+            --red: #fb7185;
+            --text: #f1f5f9;
+            --muted: #91a4b5;
+            --border: rgba(255,255,255,0.09);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+        }
+
+        header {
+            min-height: 76px;
+            padding: 14px 5%;
+            background: var(--sidebar);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-icon {
+            width: 43px;
+            height: 43px;
+            display: grid;
+            place-items: center;
+            background: rgba(184,243,107,0.12);
+            border: 1px solid rgba(184,243,107,0.25);
+            border-radius: 12px;
+            font-size: 23px;
+        }
+
+        .brand h2 {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 25px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .brand h2 span {
+            color: var(--green);
+        }
+
+        .brand p {
+            color: var(--muted);
+            font-size: 10px;
+            margin-top: 3px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .admin-label {
+            color: var(--green);
+            background: rgba(184,243,107,0.09);
+            border: 1px solid rgba(184,243,107,0.2);
+            border-radius: 20px;
+            padding: 8px 13px;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 1px;
+        }
+
+        .back-link {
+            color: var(--text);
+            text-decoration: none;
+            background: var(--panel-light);
+            border: 1px solid var(--border);
+            padding: 10px 15px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+
+        .back-link:hover {
+            color: var(--green);
+            border-color: var(--green);
+        }
+
+        .container {
+            width: min(1250px, 94%);
+            margin: 40px auto;
+        }
+
+        .breadcrumb {
+            color: var(--muted);
+            font-size: 12px;
+            margin-bottom: 26px;
+        }
+
+        .breadcrumb span {
+            color: var(--green);
+        }
+
+        .page-top {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+        }
+
+        .eyebrow {
+            color: var(--green);
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 2.5px;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        h1 {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: clamp(36px, 5vw, 48px);
+            line-height: 1;
+            text-transform: uppercase;
+        }
+
+        .subtitle {
+            color: var(--muted);
+            font-size: 13px;
+            margin-top: 12px;
+            line-height: 1.6;
+        }
+
+        .overview {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 17px;
+            margin-bottom: 30px;
+        }
+
+        .overview-card {
+            position: relative;
+            overflow: hidden;
+            padding: 22px;
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 13px;
+        }
+
+        .overview-card::after {
+            content: "";
+            position: absolute;
+            width: 90px;
+            height: 90px;
+            right: -25px;
+            top: -30px;
+            border-radius: 50%;
+            background: rgba(184,243,107,0.05);
+        }
+
+        .overview-card.admin {
+            border-top: 3px solid var(--blue);
+        }
+
+        .overview-card.coach {
+            border-top: 3px solid var(--green);
+        }
+
+        .overview-card.player {
+            border-top: 3px solid var(--purple);
+        }
+
+        .overview-label {
+            color: var(--muted);
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 13px;
+        }
+
+        .overview-value {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 37px;
+            font-weight: 700;
+        }
+
+        .admin .overview-value { color: var(--blue); }
+        .coach .overview-value { color: var(--green); }
+        .player .overview-value { color: var(--purple); }
+
+        .message {
+            padding: 14px 17px;
+            border-radius: 9px;
+            margin-bottom: 17px;
+            font-size: 13px;
+        }
+
+        .success {
+            background: rgba(184,243,107,0.09);
+            border: 1px solid rgba(184,243,107,0.22);
+            color: var(--green);
+        }
+
+        .error {
+            background: rgba(251,113,133,0.09);
+            border: 1px solid rgba(251,113,133,0.22);
+            color: var(--red);
+        }
+
+        .directory {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            overflow: hidden;
+        }
+
+        .directory-header {
+            padding: 23px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 18px;
+        }
+
+        .directory-title h2 {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 24px;
+            text-transform: uppercase;
+        }
+
+        .directory-title p {
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 5px;
+        }
+
+        .filters {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .search-box,
+        .role-filter {
+            background: #0a1b28;
+            border: 1px solid var(--border);
+            color: var(--text);
+            border-radius: 8px;
+            padding: 11px 13px;
+            font-family: 'Inter', sans-serif;
+            font-size: 12px;
+            outline: none;
+        }
+
+        .search-box {
+            width: 230px;
+        }
+
+        .role-filter {
+            min-width: 130px;
+            cursor: pointer;
+        }
+
+        .search-box:focus,
+        .role-filter:focus {
+            border-color: var(--green);
+        }
+
+        .role-filter option {
+            background: var(--panel);
+        }
+
+        .table-scroll {
+            overflow-x: auto;
+            padding: 0 20px 12px;
+        }
+
+        table {
+            width: 100%;
+            min-width: 850px;
+            border-collapse: collapse;
+        }
+
+        th {
+            padding: 17px 13px;
+            color: var(--muted);
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 18px 13px;
+            font-size: 12px;
+            color: #dce6ee;
+            border-bottom: 1px solid var(--border);
+            vertical-align: middle;
+        }
+
+        tbody tr {
+            transition: background 0.2s;
+        }
+
+        tbody tr:hover {
+            background: rgba(255,255,255,0.025);
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+        }
+
+        .avatar {
+            width: 37px;
+            height: 37px;
+            flex-shrink: 0;
+            display: grid;
+            place-items: center;
+            border-radius: 11px;
+            background: rgba(184,243,107,0.10);
+            border: 1px solid rgba(184,243,107,0.18);
+            color: var(--green);
+            font-weight: 800;
+            font-size: 13px;
+        }
+
+        .username {
+            color: var(--text);
+            font-weight: 700;
+        }
+
+        .email {
+            color: var(--muted);
+            font-size: 11px;
+            overflow-wrap: anywhere;
+        }
+
+        .role {
+            display: inline-block;
+            padding: 7px 11px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+        }
+
+        .role.ADMIN {
+            background: rgba(56,189,248,0.12);
+            color: var(--blue);
+        }
+
+        .role.COACH {
+            background: rgba(184,243,107,0.12);
+            color: var(--green);
+        }
+
+        .role.PLAYER {
+            background: rgba(196,181,253,0.13);
+            color: var(--purple);
+        }
+
+        .linked-name {
+            color: var(--green);
+            font-weight: 700;
+        }
+
+        .unlinked-name {
+            color: var(--orange);
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .not-required {
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .link-form {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .link-form select {
+            width: 155px;
+            min-width: 0;
+            padding: 10px;
+            background: #0a1b28;
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-family: 'Inter', sans-serif;
+            font-size: 11px;
+            outline: none;
+        }
+
+        .link-form select:focus {
+            border-color: var(--green);
+        }
+
+        .link-form select option {
+            background: var(--panel);
+        }
+
+        .action-btn {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            padding: 10px 13px;
+            border-radius: 8px;
+            border: 1px solid transparent;
+            font-family: 'Inter', sans-serif;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+            white-space: nowrap;
+        }
+
+        .link-btn {
+            background: rgba(56,189,248,0.12);
+            color: var(--blue);
+            border-color: rgba(56,189,248,0.22);
+        }
+
+        .link-btn:hover {
+            background: rgba(56,189,248,0.23);
+        }
+
+        .unlink-btn {
+            background: rgba(251,113,133,0.10);
+            color: var(--red);
+            border-color: rgba(251,113,133,0.22);
+        }
+
+        .unlink-btn:hover {
+            background: rgba(251,113,133,0.20);
+        }
+
+        .empty {
+            text-align: center;
+            padding: 45px 20px;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .no-results {
+            display: none;
+            text-align: center;
+            padding: 35px 20px;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            margin-top: 55px;
+            background: var(--sidebar);
+            border-top: 1px solid var(--border);
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        footer strong {
+            color: var(--green);
+        }
+
+        @media (max-width: 750px) {
+            .container {
+                margin: 28px auto;
+            }
+
+            .overview {
+                grid-template-columns: 1fr;
+            }
+
+            .directory-header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .filters {
+                width: 100%;
+            }
+
+            .search-box {
+                flex: 1;
+                min-width: 0;
+            }
+
+            .role-filter {
+                flex: 1;
+            }
+        }
+
+        @media (max-width: 480px) {
+            header {
+                padding: 14px 4%;
+            }
+
+            .container {
+                width: 92%;
+            }
+
+            .header-right {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .page-top {
+                align-items: flex-start;
+            }
+
+            .search-box,
+            .role-filter {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+
+    <div class="brand">
+        <div class="brand-icon">🏏</div>
+        <div>
+            <h2>DBS <span>CRICKET HUB</span></h2>
+            <p>Cricket Club Management System</p>
+        </div>
+    </div>
+
+    <div class="header-right">
+        <span class="admin-label">ADMIN CONTROL CENTRE</span>
+
+        <a class="back-link" th:href="@{/admin/dashboard}">
+            ← Dashboard
+        </a>
+    </div>
+
+</header>
+
+<main class="container">
+
+    <div class="breadcrumb">
+        ADMINISTRATION / <span>USER MANAGEMENT</span>
+    </div>
+
+    <section class="page-top">
+        <div>
+            <div class="eyebrow">Club Administration</div>
+
+            <h1>User Management</h1>
+
+            <p class="subtitle">
+                Manage login accounts, access roles and player profile connections.
+            </p>
+        </div>
+    </section>
+
+    <!-- ACCOUNT OVERVIEW -->
+
+    <section class="overview">
+
+        <div class="overview-card admin">
+            <div class="overview-label">Total User Accounts</div>
+
+            <div class="overview-value"
+                 th:text="${#lists.size(users)}">0</div>
+        </div>
+
+        <div class="overview-card coach">
+            <div class="overview-label">Account Management</div>
+            <div class="overview-value">ROLES</div>
+        </div>
+
+        <div class="overview-card player">
+            <div class="overview-label">Player Connections</div>
+            <div class="overview-value">LINK</div>
+        </div>
+
+    </section>
+
+    <!-- FEEDBACK -->
+
+    <div th:if="${successMessage}"
+         class="message success"
+         th:text="${successMessage}">
+    </div>
+
+    <div th:if="${errorMessage}"
+         class="message error"
+         th:text="${errorMessage}">
+    </div>
+
+    <!-- USER DIRECTORY -->
+
+    <section class="directory">
+
+        <div class="directory-header">
+
+            <div class="directory-title">
+                <h2>Registered Accounts</h2>
+
+                <p>
+                    Manage registered users and their player connections.
+                </p>
+            </div>
+
+            <div class="filters">
+
+                <input type="search"
+                       id="userSearch"
+                       class="search-box"
+                       placeholder="Search username or email...">
+
+                <select id="roleFilter" class="role-filter">
+                    <option value="ALL">All Roles</option>
+                    <option value="ADMIN">Admin</option>
+                    <option value="COACH">Coach</option>
+                    <option value="PLAYER">Player</option>
+                </select>
+
+            </div>
+
+        </div>
+
+        <div class="table-scroll">
+
+            <table>
+
+                <thead>
+                <tr>
+                    <th>User Account</th>
+                    <th>Email Address</th>
+                    <th>Access Role</th>
+                    <th>Linked Player</th>
+                    <th>Account Action</th>
+                </tr>
+                </thead>
+
+                <tbody id="userTableBody">
+
+                <tr th:each="user : ${users}"
+                    th:attr="data-role=${user.role}">
+
+                    <td>
+                        <div class="user-info">
+
+                            <div class="avatar"
+                                 th:text="${#strings.substring(user.username, 0, 1).toUpperCase()}">
+                                U
+                            </div>
+
+                            <span class="username"
+                                  th:text="${user.username}">
+                            </span>
+
+                        </div>
+                    </td>
+
+                    <td class="email"
+                        th:text="${user.email}">
+                    </td>
+
+                    <td>
+                        <span class="role"
+                              th:classappend="${user.role}"
+                              th:text="${user.role}">
+                        </span>
+                    </td>
+
+                    <td>
+
+                        <span th:if="${user.player != null}"
+                              class="linked-name"
+                              th:text="${user.player.fullName}">
+                        </span>
+
+                        <span th:if="${user.player == null and user.role == 'PLAYER'}"
+                              class="unlinked-name">
+                            Not linked
+                        </span>
+
+                        <span th:if="${user.role != 'PLAYER'}"
+                              class="not-required">
+                            Not required
+                        </span>
+
+                    </td>
+
+                    <td>
+
+                        <div th:if="${user.role == 'PLAYER'}">
+
+                            <!-- ASSIGN PLAYER PROFILE -->
+
+                            <form th:if="${user.player == null}"
+                                  th:action="@{/admin/users/{id}/link-player(id=${user.id})}"
+                                  method="post"
+                                  class="link-form">
+
+                                <select name="playerId" required>
+                                    <option value="">Select Player</option>
+
+                                    <option th:each="player : ${players}"
+                                            th:value="${player.id}"
+                                            th:text="${player.fullName}">
+                                    </option>
+                                </select>
+
+                                <button class="action-btn link-btn"
+                                        type="submit">
+                                    Assign Player Profile
+                                </button>
+
+                            </form>
+
+                            <!-- REMOVE PLAYER CONNECTION -->
+
+                            <form th:if="${user.player != null}"
+                                  th:action="@{/admin/users/{id}/unlink-player(id=${user.id})}"
+                                  method="post"
+                                  onsubmit="return confirm('Remove this player connection? The login account and the player profile will both remain. Existing statistics, match history and other player records will not be deleted. Only the connection between the account and player profile will be removed. Do you want to continue?');">
+
+                                <button class="action-btn unlink-btn"
+                                        type="submit">
+                                    Remove Player Connection
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                        <span th:if="${user.role != 'PLAYER'}"
+                              class="not-required">
+                            —
+                        </span>
+
+                    </td>
+
+                </tr>
+
+                <tr th:if="${#lists.isEmpty(users)}">
+                    <td colspan="5" class="empty">
+                        No user accounts found.
+                    </td>
+                </tr>
+
+                </tbody>
+
+            </table>
+
+            <div id="noResults" class="no-results">
+                No accounts match your search.
+            </div>
+
+        </div>
+
+    </section>
+
+</main>
+
+<footer>
+    <strong>DBS CRICKET HUB</strong><br>
+    Administration & User Management | Dublin Business School
+</footer>
+
+<script>
+    const searchInput = document.getElementById('userSearch');
+    const roleFilter = document.getElementById('roleFilter');
+    const rows = document.querySelectorAll('#userTableBody tr[data-role]');
+    const noResults = document.getElementById('noResults');
+
+    function filterUsers() {
+
+        const searchTerm = searchInput.value.toLowerCase().trim();
+        const selectedRole = roleFilter.value;
+
+        let visibleCount = 0;
+
+        rows.forEach(row => {
+
+            const rowText = row.textContent.toLowerCase();
+            const rowRole = row.dataset.role;
+
+            const matchesSearch = rowText.includes(searchTerm);
+
+            const matchesRole =
+                selectedRole === 'ALL' || rowRole === selectedRole;
+
+            const visible = matchesSearch && matchesRole;
+
+            row.style.display = visible ? '' : 'none';
+
+            if (visible) {
+                visibleCount++;
+            }
+        });
+
+        noResults.style.display =
+            visibleCount === 0 && rows.length > 0 ? 'block' : 'none';
+    }
+
+    searchInput.addEventListener('input', filterUsers);
+    roleFilter.addEventListener('change', filterUsers);
+</script>
+
+</body>
+</html>

@@ -1,0 +1,741 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Player Applications | DBS Cricket Hub</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --green: #b8f36b;
+            --green-dark: #78bd36;
+            --navy: #071522;
+            --white: #f5f8f3;
+            --muted: #a4b3bc;
+            --card: rgba(14, 31, 44, 0.88);
+            --border: rgba(255,255,255,0.12);
+        }
+
+        body {
+            min-height: 100vh;
+            padding: 45px 6%;
+            font-family: 'Inter', sans-serif;
+            color: var(--white);
+            background:
+                    radial-gradient(ellipse at 50% 110%, rgba(29,104,66,0.30), transparent 55%),
+                    radial-gradient(ellipse at 50% 0%, rgba(55,92,117,0.28), transparent 55%),
+                    linear-gradient(135deg, #06111d, #0b1e2b 55%, #07131d);
+            overflow-x: hidden;
+        }
+
+        /* Background lighting */
+
+        .stadium-lights {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 0;
+        }
+
+        .light {
+            position: absolute;
+            width: 350px;
+            height: 350px;
+            border-radius: 50%;
+            background: rgba(213,244,255,0.06);
+            filter: blur(100px);
+        }
+
+        .light-one {
+            top: -180px;
+            left: -100px;
+        }
+
+        .light-two {
+            top: 10%;
+            right: -180px;
+            background: rgba(184,243,107,0.06);
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 1250px;
+            margin: auto;
+        }
+
+        /* Header */
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 38px;
+        }
+
+        .brand-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            padding: 8px 14px;
+            border: 1px solid rgba(184,243,107,0.3);
+            background: rgba(184,243,107,0.08);
+            color: var(--green);
+            border-radius: 30px;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 1.8px;
+            text-transform: uppercase;
+        }
+
+        .brand-dot {
+            width: 7px;
+            height: 7px;
+            background: var(--green);
+            border-radius: 50%;
+            box-shadow: 0 0 12px var(--green);
+        }
+
+        h1 {
+            margin-top: 17px;
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: clamp(38px, 5vw, 55px);
+            font-weight: 800;
+            line-height: 1;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        h1 span {
+            color: var(--green);
+        }
+
+        .subtitle {
+            margin-top: 12px;
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .back {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 17px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            color: var(--green);
+            background: rgba(255,255,255,0.04);
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 700;
+            transition: 0.25s ease;
+        }
+
+        .back:hover {
+            background: rgba(184,243,107,0.12);
+            border-color: var(--green);
+            transform: translateY(-2px);
+        }
+
+        /* Notification messages */
+
+        .message {
+            padding: 15px 18px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .success {
+            background: rgba(34,197,94,0.12);
+            color: #b8f3a0;
+            border: 1px solid rgba(34,197,94,0.3);
+        }
+
+        .error {
+            background: rgba(239,68,68,0.12);
+            color: #ffaaaa;
+            border: 1px solid rgba(239,68,68,0.3);
+        }
+
+        /* Section heading */
+
+        .section-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin: 35px 0 20px;
+        }
+
+        .section-heading h2 {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 27px;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .section-heading h2 span {
+            color: var(--green);
+        }
+
+        .section-caption {
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        /* Application cards */
+
+        .application {
+            padding: 28px;
+            margin-bottom: 22px;
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            background: var(--card);
+            backdrop-filter: blur(18px);
+            box-shadow: 0 18px 50px rgba(0,0,0,0.2);
+            transition: 0.25s ease;
+            animation: cardEnter 0.5s ease both;
+        }
+
+        .application:hover {
+            border-color: rgba(184,243,107,0.35);
+            transform: translateY(-3px);
+            box-shadow: 0 22px 55px rgba(0,0,0,0.28);
+        }
+
+        @keyframes cardEnter {
+            from {
+                opacity: 0;
+                transform: translateY(15px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .application-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 22px;
+        }
+
+        .player-name {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+        }
+
+        .player-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 48px;
+            height: 48px;
+            border-radius: 13px;
+            background: rgba(184,243,107,0.1);
+            border: 1px solid rgba(184,243,107,0.25);
+            font-size: 22px;
+        }
+
+        .player-name h2 {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 27px;
+            font-weight: 700;
+            letter-spacing: 0.4px;
+        }
+
+        .player-name p {
+            margin-top: 4px;
+            color: var(--muted);
+            font-size: 10px;
+        }
+
+        .status {
+            padding: 8px 13px;
+            border-radius: 30px;
+            color: var(--green);
+            background: rgba(184,243,107,0.1);
+            border: 1px solid rgba(184,243,107,0.25);
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 1px;
+        }
+
+        /* Player details */
+
+        .details {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin: 22px 0;
+        }
+
+        .detail {
+            min-width: 0;
+            padding: 15px;
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 10px;
+            background: rgba(4,17,27,0.55);
+        }
+
+        .detail small {
+            display: block;
+            margin-bottom: 8px;
+            color: #8fa2ad;
+            font-size: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+
+        .detail strong {
+            display: block;
+            color: #f1f5f2;
+            font-size: 13px;
+            font-weight: 600;
+            overflow-wrap: anywhere;
+        }
+
+        /* Approval form */
+
+        .form-divider {
+            height: 1px;
+            margin: 25px 0;
+            background: rgba(255,255,255,0.1);
+        }
+
+        .form-heading {
+            margin-bottom: 16px;
+            color: var(--green);
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1.3px;
+            text-transform: uppercase;
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 13px;
+            align-items: end;
+        }
+
+        .field {
+            flex: 1;
+            min-width: 190px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 9px;
+            color: #dce5e6;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        input {
+            width: 100%;
+            height: 47px;
+            padding: 0 14px;
+            outline: none;
+            border: 1px solid #304654;
+            border-radius: 9px;
+            background: rgba(4,17,27,0.8);
+            color: white;
+            font-family: inherit;
+            font-size: 12px;
+            transition: 0.25s ease;
+        }
+
+        input::placeholder {
+            color: #718692;
+        }
+
+        input:focus {
+            border-color: var(--green);
+            box-shadow: 0 0 0 3px rgba(184,243,107,0.1);
+        }
+
+        /* Buttons */
+
+        button {
+            min-height: 47px;
+            padding: 0 20px;
+            border: none;
+            border-radius: 9px;
+            font-family: inherit;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.4px;
+            cursor: pointer;
+            transition: 0.25s ease;
+        }
+
+        .approve {
+            background: var(--green);
+            color: #142312;
+            white-space: nowrap;
+        }
+
+        .approve:hover {
+            background: #d1ff91;
+            transform: translateY(-2px);
+            box-shadow: 0 9px 22px rgba(184,243,107,0.16);
+        }
+
+        .reject {
+            min-height: 42px;
+            padding: 0 17px;
+            background: rgba(220,38,38,0.12);
+            color: #ffaaaa;
+            border: 1px solid rgba(239,68,68,0.35);
+        }
+
+        .reject:hover {
+            background: #dc2626;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .reject-form {
+            margin-top: 17px;
+        }
+
+        /* Empty state */
+
+        .empty {
+            padding: 65px 25px;
+            margin-top: 25px;
+            border: 1px dashed rgba(184,243,107,0.3);
+            border-radius: 18px;
+            background: rgba(14,31,44,0.75);
+            text-align: center;
+        }
+
+        .empty-icon {
+            font-size: 43px;
+            margin-bottom: 18px;
+        }
+
+        .empty h2 {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 30px;
+            text-transform: uppercase;
+        }
+
+        .empty p {
+            margin-top: 10px;
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.7;
+        }
+
+        /* Footer */
+
+        .footer {
+            padding: 25px 0 5px;
+            margin-top: 30px;
+            border-top: 1px solid rgba(255,255,255,0.08);
+            color: #70838e;
+            text-align: center;
+            font-size: 10px;
+            letter-spacing: 1px;
+        }
+
+        .footer span {
+            color: var(--green);
+        }
+
+        /* Responsive design */
+
+        @media(max-width: 850px) {
+            .details {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .application {
+                padding: 23px;
+            }
+        }
+
+        @media(max-width: 600px) {
+            body {
+                padding: 28px 16px;
+            }
+
+            header {
+                align-items: flex-start;
+            }
+
+            .back {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .details {
+                grid-template-columns: 1fr;
+            }
+
+            .actions {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .field {
+                width: 100%;
+            }
+
+            .approve {
+                width: 100%;
+                white-space: normal;
+            }
+
+            .application {
+                padding: 19px;
+            }
+        }
+
+        @media(prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation: none !important;
+                transition: none !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="stadium-lights">
+    <div class="light light-one"></div>
+    <div class="light light-two"></div>
+</div>
+
+<div class="container">
+
+    <!-- PAGE HEADER -->
+
+    <header>
+        <div>
+            <div class="brand-tag">
+                <span class="brand-dot"></span>
+                DBS Cricket Hub · Administration
+            </div>
+
+            <h1>Player <span>Applications.</span></h1>
+
+            <p class="subtitle">
+                Review, approve and manage new player registrations.
+            </p>
+        </div>
+
+        <a class="back" th:href="@{/admin/dashboard}">
+            ← Back to Admin Dashboard
+        </a>
+    </header>
+
+    <!-- SUCCESS AND ERROR MESSAGES -->
+
+    <div th:if="${successMessage}"
+         class="message success"
+         th:text="${successMessage}">
+    </div>
+
+    <div th:if="${errorMessage}"
+         class="message error"
+         th:text="${errorMessage}">
+    </div>
+
+    <!-- APPLICATIONS SECTION -->
+
+    <div class="section-heading">
+        <h2>Registration <span>Requests</span></h2>
+        <p class="section-caption">
+            Review each application before creating an account.
+        </p>
+    </div>
+
+    <!-- EMPTY STATE -->
+
+    <div th:if="${#lists.isEmpty(registrations)}" class="empty">
+
+        <div class="empty-icon">🏏</div>
+
+        <h2>No Pending Applications</h2>
+
+        <p>
+            There are currently no player applications waiting for approval.
+            <br>
+            New player registrations will appear here.
+        </p>
+
+    </div>
+
+    <!-- PLAYER APPLICATION CARD -->
+
+    <div th:each="registration : ${registrations}"
+         class="application">
+
+        <div class="application-header">
+
+            <div class="player-name">
+
+                <div class="player-icon">🏏</div>
+
+                <div>
+                    <h2 th:text="${registration.fullName}">
+                        Player Name
+                    </h2>
+
+                    <p>NEW PLAYER REGISTRATION</p>
+                </div>
+
+            </div>
+
+            <div class="status"
+                 th:text="${registration.status}">
+                PENDING
+            </div>
+
+        </div>
+
+        <!-- PLAYER DETAILS -->
+
+        <div class="details">
+
+            <div class="detail">
+                <small>Email Address</small>
+                <strong th:text="${registration.email}"></strong>
+            </div>
+
+            <div class="detail">
+                <small>Phone Number</small>
+                <strong th:text="${registration.phone ?: 'Not provided'}"></strong>
+            </div>
+
+            <div class="detail">
+                <small>Playing Role</small>
+                <strong th:text="${registration.playingRole}"></strong>
+            </div>
+
+            <div class="detail">
+                <small>Batting Style</small>
+                <strong th:text="${registration.battingStyle ?: 'Not provided'}"></strong>
+            </div>
+
+            <div class="detail">
+                <small>Bowling Style</small>
+                <strong th:text="${registration.bowlingStyle ?: 'Not provided'}"></strong>
+            </div>
+
+            <div class="detail">
+                <small>Application Status</small>
+                <strong th:text="${registration.status}"></strong>
+            </div>
+
+        </div>
+
+        <!-- ACCOUNT CREATION -->
+
+        <div class="form-divider"></div>
+
+        <p class="form-heading">
+            Create Player Login Credentials
+        </p>
+
+        <form class="actions"
+              th:action="@{/admin/registrations/{id}/approve(id=${registration.id})}"
+              method="post">
+
+            <div class="field">
+
+                <label for="username">NEW USERNAME</label>
+
+                <input
+                        type="text"
+                        id="username"
+                        name="username"
+                        required
+                        autocomplete="off"
+                        placeholder="Choose a username"
+                >
+
+            </div>
+
+            <div class="field">
+
+                <label for="temporaryPassword">TEMPORARY PASSWORD</label>
+
+                <input
+                        type="password"
+                        id="temporaryPassword"
+                        name="temporaryPassword"
+                        required
+                        minlength="8"
+                        autocomplete="new-password"
+                        placeholder="Minimum 8 characters"
+                >
+
+            </div>
+
+            <button type="submit"
+                    class="approve"
+                    onclick="return confirm('Approve this player and create their account?')">
+
+                ✓ APPROVE & CREATE ACCOUNT
+
+            </button>
+
+        </form>
+
+        <!-- REJECT APPLICATION -->
+
+        <form class="reject-form"
+              th:action="@{/admin/registrations/{id}/reject(id=${registration.id})}"
+              method="post">
+
+            <button type="submit"
+                    class="reject"
+                    onclick="return confirm('Are you sure you want to reject this application?')">
+
+                ✕ REJECT APPLICATION
+
+            </button>
+
+        </form>
+
+    </div>
+
+    <!-- FOOTER -->
+
+    <div class="footer">
+        © 2026 <span>DBS CRICKET HUB</span> · ADMINISTRATION PORTAL
+    </div>
+
+</div>
+
+</body>
+</html>

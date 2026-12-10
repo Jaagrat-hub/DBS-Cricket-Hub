@@ -1,0 +1,430 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Team Registration | DBS Cricket Hub</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #07131d;
+            --sidebar: #091a26;
+            --panel: #102535;
+            --panel-light: #153044;
+            --green: #b8f36b;
+            --blue: #38bdf8;
+            --text: #f1f5f9;
+            --muted: #91a4b5;
+            --border: rgba(255,255,255,0.09);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+        }
+
+        .topbar {
+            min-height: 76px;
+            padding: 0 6%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--sidebar);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-icon {
+            width: 42px;
+            height: 42px;
+            display: grid;
+            place-items: center;
+            background: rgba(184,243,107,0.12);
+            border: 1px solid rgba(184,243,107,0.25);
+            border-radius: 12px;
+            font-size: 23px;
+        }
+
+        .brand-name {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 25px;
+            font-weight: 800;
+            letter-spacing: 1px;
+        }
+
+        .brand-name span {
+            color: var(--green);
+        }
+
+        .top-label {
+            color: var(--muted);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 2px;
+        }
+
+        .container {
+            width: min(760px, 90%);
+            margin: 45px auto;
+        }
+
+        .breadcrumb {
+            color: var(--muted);
+            font-size: 13px;
+            margin-bottom: 22px;
+        }
+
+        .breadcrumb a {
+            color: var(--green);
+            text-decoration: none;
+        }
+
+        .page-heading {
+            margin-bottom: 28px;
+        }
+
+        .eyebrow {
+            color: var(--green);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 2.5px;
+            text-transform: uppercase;
+            margin-bottom: 9px;
+        }
+
+        h1 {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: clamp(36px, 5vw, 46px);
+            line-height: 1;
+            text-transform: uppercase;
+        }
+
+        .subtitle {
+            color: var(--muted);
+            font-size: 14px;
+            margin-top: 12px;
+            line-height: 1.6;
+        }
+
+        .form-card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        .card-header {
+            padding: 23px 27px;
+            background: rgba(255,255,255,0.025);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .card-header h2 {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 23px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .card-header p {
+            color: var(--muted);
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        .form-body {
+            padding: 28px;
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 22px;
+            color: var(--green);
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+
+        .section-title::after {
+            content: "";
+            height: 1px;
+            flex: 1;
+            background: var(--border);
+        }
+
+        .form-group {
+            margin-bottom: 23px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 9px;
+            color: #dce6ee;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .required {
+            color: var(--green);
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 13px 15px;
+            background: #0a1b28;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            font-size: 13px;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        input::placeholder, textarea::placeholder {
+            color: #617789;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--green);
+            box-shadow: 0 0 0 3px rgba(184,243,107,0.08);
+        }
+
+        select {
+            cursor: pointer;
+        }
+
+        select option {
+            background: var(--panel);
+            color: var(--text);
+        }
+
+        textarea {
+            min-height: 115px;
+            resize: vertical;
+            line-height: 1.6;
+        }
+
+        .form-hint {
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 7px;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 12px;
+            padding-top: 10px;
+            margin-top: 8px;
+            border-top: 1px solid var(--border);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 13px 20px;
+            border-radius: 9px;
+            border: 1px solid transparent;
+            font-family: 'Inter', sans-serif;
+            font-size: 13px;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+
+        .btn-primary {
+            background: var(--green);
+            color: #14210b;
+        }
+
+        .btn-primary:hover {
+            background: #d0ff91;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: var(--panel-light);
+            color: var(--text);
+            border-color: var(--border);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--blue);
+            color: var(--blue);
+        }
+
+        .footer {
+            padding: 25px 6%;
+            margin-top: 60px;
+            border-top: 1px solid var(--border);
+            color: var(--muted);
+            text-align: center;
+            font-size: 11px;
+        }
+
+        @media (max-width: 600px) {
+            .topbar {
+                padding: 0 5%;
+            }
+
+            .top-label {
+                display: none;
+            }
+
+            .container {
+                width: 92%;
+                margin: 30px auto;
+            }
+
+            .form-body {
+                padding: 21px;
+            }
+
+            .card-header {
+                padding: 20px;
+            }
+
+            .form-actions {
+                flex-direction: column;
+            }
+
+            .form-actions .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="topbar">
+    <div class="brand">
+        <div class="brand-icon">🏏</div>
+        <div class="brand-name">DBS <span>CRICKET HUB</span></div>
+    </div>
+
+    <div class="top-label">CLUB OPERATIONS</div>
+</header>
+
+<main class="container">
+
+    <div class="breadcrumb">
+        <a href="/">Dashboard</a> /
+        <a href="/teams">Team Management</a> /
+        Team Registration
+    </div>
+
+    <section class="page-heading">
+        <div class="eyebrow">Build Your Squad</div>
+        <h1>Team Registration</h1>
+        <p class="subtitle">
+            Add a new cricket squad to DBS Cricket Hub and enter its basic details.
+        </p>
+    </section>
+
+    <section class="form-card">
+
+        <div class="card-header">
+            <h2>Team Information</h2>
+            <p>Complete the details below to register your team.</p>
+        </div>
+
+        <div class="form-body">
+
+            <div class="section-title">Squad Details</div>
+
+            <form th:action="@{/teams}" th:object="${team}" method="post">
+
+                <input type="hidden" th:field="*{id}">
+
+                <div class="form-group">
+                    <label for="teamName">
+                        Team Name <span class="required">*</span>
+                    </label>
+
+                    <input type="text"
+                           id="teamName"
+                           th:field="*{teamName}"
+                           placeholder="e.g. DBS First XI"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label for="category">Team Category</label>
+
+                    <select id="category" th:field="*{category}">
+                        <option value="">Select Category</option>
+                        <option value="Indoor">Indoor</option>
+                        <option value="Outdoor">Outdoor</option>
+                        <option value="Mixed">Mixed</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="coachName">Coach Name</label>
+
+                    <input type="text"
+                           id="coachName"
+                           th:field="*{coachName}"
+                           placeholder="Enter coach name">
+                </div>
+
+                <div class="form-group">
+                    <label for="description">Team Description</label>
+
+                    <textarea id="description"
+                              th:field="*{description}"
+                              placeholder="Enter team description"></textarea>
+
+                    <p class="form-hint">
+                        Add a short description of the squad, its goals or playing style.
+                    </p>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">
+                        ✓ Save Team
+                    </button>
+
+                    <a href="/teams" class="btn btn-secondary">
+                        Cancel
+                    </a>
+                </div>
+
+            </form>
+
+        </div>
+    </section>
+
+</main>
+
+<footer class="footer">
+    DBS CRICKET HUB · TEAM REGISTRATION
+</footer>
+
+</body>
+</html>

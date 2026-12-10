@@ -1,0 +1,799 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Coach Dashboard | DBS Cricket Hub</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --navy: #091925;
+            --sidebar: #071521;
+            --panel: #102535;
+            --green: #b8f36b;
+            --green-dark: #8bc34a;
+            --blue: #38bdf8;
+            --text: #f2f7f5;
+            --muted: #91a5b1;
+            --border: rgba(255,255,255,0.09);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--navy);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        button {
+            font-family: inherit;
+        }
+
+        /* MAIN LAYOUT */
+
+        .app {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* SIDEBAR */
+
+        .sidebar {
+            width: 260px;
+            min-width: 260px;
+            background: var(--sidebar);
+            border-right: 1px solid var(--border);
+            padding: 28px 18px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0 10px 30px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .brand-icon {
+            width: 43px;
+            height: 43px;
+            border-radius: 12px;
+            background: rgba(184,243,107,0.13);
+            display: grid;
+            place-items: center;
+            font-size: 24px;
+        }
+
+        .brand h2 {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 23px;
+            letter-spacing: 0.5px;
+        }
+
+        .brand p {
+            color: var(--green);
+            font-size: 9px;
+            letter-spacing: 1.5px;
+            margin-top: 3px;
+        }
+
+        .nav-heading {
+            color: #647d8b;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 1.7px;
+            padding: 28px 12px 13px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding: 13px 14px;
+            margin-bottom: 6px;
+            border-radius: 9px;
+            color: #a6b8c2;
+            font-size: 12px;
+            font-weight: 600;
+            transition: 0.2s ease;
+        }
+
+        .nav-link span {
+            font-size: 18px;
+            width: 22px;
+            text-align: center;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            color: var(--green);
+            background: rgba(184,243,107,0.1);
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+            padding-top: 25px;
+        }
+
+        .coach-profile {
+            padding: 15px 12px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .avatar {
+            width: 37px;
+            height: 37px;
+            border-radius: 50%;
+            background: var(--green);
+            color: #132411;
+            display: grid;
+            place-items: center;
+            font-weight: 800;
+        }
+
+        .coach-profile strong {
+            font-size: 11px;
+            display: block;
+        }
+
+        .coach-profile small {
+            font-size: 9px;
+            color: var(--muted);
+        }
+
+        .logout {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid rgba(248,113,113,0.2);
+            border-radius: 9px;
+            color: #fca5a5;
+            background: rgba(248,113,113,0.08);
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 700;
+            transition: 0.2s;
+        }
+
+        .logout:hover {
+            background: rgba(248,113,113,0.18);
+        }
+
+        /* MAIN CONTENT */
+
+        .main {
+            flex: 1;
+            min-width: 0;
+            padding: 30px 38px;
+            background:
+                    radial-gradient(ellipse at 85% 0%, rgba(35,91,82,0.17), transparent 40%),
+                    #091925;
+        }
+
+        /* TOPBAR */
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            padding-bottom: 25px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .breadcrumb {
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .breadcrumb strong {
+            color: var(--green);
+        }
+
+        .coach-badge {
+            padding: 8px 13px;
+            background: rgba(184,243,107,0.1);
+            color: var(--green);
+            border: 1px solid rgba(184,243,107,0.2);
+            border-radius: 30px;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 1px;
+        }
+
+        /* WELCOME */
+
+        .welcome {
+            position: relative;
+            overflow: hidden;
+            margin: 30px 0 25px;
+            padding: 35px;
+            border: 1px solid rgba(184,243,107,0.16);
+            border-radius: 17px;
+            background:
+                    radial-gradient(ellipse at 90% 50%, rgba(184,243,107,0.15), transparent 40%),
+                    linear-gradient(115deg, #173b39, #102c37 65%, #102333);
+        }
+
+        .welcome::after {
+            content: "🏏";
+            position: absolute;
+            right: 65px;
+            top: 50%;
+            transform: translateY(-50%) rotate(-20deg);
+            font-size: 110px;
+            opacity: 0.12;
+        }
+
+        .welcome-tag {
+            color: var(--green);
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            margin-bottom: 13px;
+        }
+
+        .welcome h1 {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 42px;
+            letter-spacing: 0.5px;
+            margin-bottom: 10px;
+        }
+
+        .welcome h1 span {
+            color: var(--green);
+        }
+
+        .welcome p {
+            max-width: 570px;
+            color: #b6c8c8;
+            font-size: 12px;
+            line-height: 1.8;
+        }
+
+        /* COACHING FOCUS STRIP */
+
+        .focus-strip {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 35px;
+        }
+
+        .focus-item {
+            padding: 17px 19px;
+            border-radius: 12px;
+            background: #112b39;
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 13px;
+        }
+
+        .focus-icon {
+            width: 42px;
+            height: 42px;
+            flex-shrink: 0;
+            display: grid;
+            place-items: center;
+            border-radius: 11px;
+            background: rgba(184,243,107,0.1);
+            font-size: 21px;
+        }
+
+        .focus-item strong {
+            display: block;
+            font-size: 12px;
+            margin-bottom: 5px;
+        }
+
+        .focus-item small {
+            display: block;
+            color: var(--muted);
+            font-size: 10px;
+        }
+
+        /* SECTION HEADING */
+
+        .section-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 35px 0 19px;
+            gap: 12px;
+        }
+
+        .section-heading h2 {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 25px;
+            letter-spacing: 0.4px;
+        }
+
+        .section-heading p {
+            color: var(--muted);
+            font-size: 10px;
+            margin-top: 4px;
+        }
+
+        /* MANAGEMENT CARDS */
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 17px;
+        }
+
+        .card {
+            position: relative;
+            overflow: hidden;
+            min-height: 225px;
+            padding: 23px;
+            background: linear-gradient(145deg, #132c3b, #0e2230);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            transition: 0.25s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(184,243,107,0.4);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+        }
+
+        .card-icon {
+            width: 47px;
+            height: 47px;
+            border-radius: 12px;
+            display: grid;
+            place-items: center;
+            background: rgba(184,243,107,0.1);
+            border: 1px solid rgba(184,243,107,0.13);
+            font-size: 23px;
+            margin-bottom: 19px;
+        }
+
+        .card h3 {
+            font-size: 14px;
+            margin-bottom: 9px;
+        }
+
+        .card p {
+            color: var(--muted);
+            font-size: 11px;
+            line-height: 1.8;
+            min-height: 57px;
+        }
+
+        .card-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            margin-top: 18px;
+            color: var(--green);
+            font-size: 11px;
+            font-weight: 800;
+            transition: 0.2s;
+        }
+
+        .card-link:hover {
+            gap: 12px;
+            color: #d3ff9e;
+        }
+
+        /* COACHING NOTICE */
+
+        .coach-notice {
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            margin-top: 30px;
+            padding: 21px;
+            background: rgba(56,189,248,0.07);
+            border: 1px solid rgba(56,189,248,0.16);
+            border-radius: 13px;
+        }
+
+        .notice-icon {
+            font-size: 23px;
+        }
+
+        .coach-notice h3 {
+            color: var(--blue);
+            font-size: 12px;
+            margin-bottom: 7px;
+        }
+
+        .coach-notice p {
+            color: #a9bdc8;
+            font-size: 11px;
+            line-height: 1.8;
+        }
+
+        /* FOOTER */
+
+        footer {
+            padding: 30px 0 5px;
+            color: #617886;
+            text-align: center;
+            font-size: 10px;
+        }
+
+        footer span {
+            color: var(--green);
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 1100px) {
+            .dashboard-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .main {
+                padding: 25px;
+            }
+        }
+
+        @media (max-width: 750px) {
+            .app {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                min-width: 0;
+                padding: 17px;
+            }
+
+            .brand {
+                padding-bottom: 15px;
+            }
+
+            .nav-heading,
+            .sidebar-bottom {
+                display: none;
+            }
+
+            .sidebar nav {
+                display: flex;
+                overflow-x: auto;
+                gap: 5px;
+                padding-top: 15px;
+            }
+
+            .nav-link {
+                white-space: nowrap;
+                margin: 0;
+                padding: 10px;
+            }
+
+            .main {
+                padding: 20px;
+            }
+
+            .welcome {
+                padding: 25px;
+            }
+
+            .welcome h1 {
+                font-size: 34px;
+            }
+
+            .welcome::after {
+                right: 15px;
+                font-size: 70px;
+            }
+
+            .focus-strip {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 520px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .topbar {
+                align-items: flex-start;
+            }
+
+            .welcome h1 {
+                font-size: 30px;
+            }
+
+            .welcome::after {
+                opacity: 0.07;
+            }
+
+            .main {
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="app">
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">🏏</div>
+
+            <div>
+                <h2>DBS CRICKET HUB</h2>
+                <p>CLUB MANAGEMENT SYSTEM</p>
+            </div>
+        </div>
+
+        <div class="nav-heading">COACHING MENU</div>
+
+        <nav>
+
+            <a class="nav-link active" th:href="@{/coach/dashboard}">
+                <span>▦</span> Coaching Centre
+            </a>
+
+            <a class="nav-link" th:href="@{/players}">
+                <span>👥</span> Players
+            </a>
+
+            <a class="nav-link" th:href="@{/teams}">
+                <span>🏆</span> Teams & Squads
+            </a>
+
+            <a class="nav-link" th:href="@{/matches}">
+                <span>🏏</span> Match Fixtures
+            </a>
+
+            <a class="nav-link" th:href="@{/performances}">
+                <span>📊</span> Performance Records
+            </a>
+
+            <a class="nav-link" th:href="@{/statistics}">
+                <span>📈</span> Player Analytics
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            <div class="coach-profile">
+                <div class="avatar">C</div>
+
+                <div>
+                    <strong th:text="${username}">Coach</strong>
+                    <small>Team Coach</small>
+                </div>
+            </div>
+
+            <form th:action="@{/logout}" method="post">
+                <button class="logout" type="submit">
+                    ↪ &nbsp; Sign Out
+                </button>
+            </form>
+
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN COACH DASHBOARD -->
+
+    <main class="main">
+
+        <div class="topbar">
+
+            <div class="breadcrumb">
+                DBS Cricket Hub &nbsp; / &nbsp;
+                <strong>Coaching Centre</strong>
+            </div>
+
+            <span class="coach-badge">● COACH ACCESS</span>
+
+        </div>
+
+
+        <!-- WELCOME BANNER -->
+
+        <section class="welcome">
+
+            <div class="welcome-tag">CRICKET COACHING & PERFORMANCE CENTRE</div>
+
+            <h1>
+                Welcome back,
+                <span th:text="${username}">Coach</span>!
+            </h1>
+
+            <p>
+                Your coaching workspace is ready. Manage your squad,
+                prepare for upcoming fixtures, record performances
+                and monitor player development throughout the season.
+            </p>
+
+        </section>
+
+
+        <!-- COACHING FOCUS -->
+
+        <section class="focus-strip">
+
+            <div class="focus-item">
+                <div class="focus-icon">👥</div>
+                <div>
+                    <strong>Squad Management</strong>
+                    <small>Players and team information</small>
+                </div>
+            </div>
+
+            <div class="focus-item">
+                <div class="focus-icon">🏏</div>
+                <div>
+                    <strong>Match Preparation</strong>
+                    <small>Fixtures and match results</small>
+                </div>
+            </div>
+
+            <div class="focus-item">
+                <div class="focus-icon">📈</div>
+                <div>
+                    <strong>Player Development</strong>
+                    <small>Performance and statistics</small>
+                </div>
+            </div>
+
+        </section>
+
+
+        <!-- COACHING TOOLS -->
+
+        <div class="section-heading">
+            <div>
+                <h2>Coaching Workspace</h2>
+                <p>Tools to manage your squad and improve team performance.</p>
+            </div>
+        </div>
+
+
+        <section class="dashboard-grid">
+
+            <article class="card">
+                <div class="card-icon">👥</div>
+
+                <h3>Player Management</h3>
+
+                <p>
+                    View player profiles, register new players,
+                    update information and manage your squad.
+                </p>
+
+                <a class="card-link" th:href="@{/players}">
+                    View Players <span>→</span>
+                </a>
+            </article>
+
+
+            <article class="card">
+                <div class="card-icon">🏆</div>
+
+                <h3>Team & Squad Management</h3>
+
+                <p>
+                    View teams, organise squad members and
+                    assign players to their respective teams.
+                </p>
+
+                <a class="card-link" th:href="@{/teams}">
+                    Manage Squads <span>→</span>
+                </a>
+            </article>
+
+
+            <article class="card">
+                <div class="card-icon">🏏</div>
+
+                <h3>Match Preparation</h3>
+
+                <p>
+                    Schedule fixtures, manage match venues,
+                    update match details and record results.
+                </p>
+
+                <a class="card-link" th:href="@{/matches}">
+                    View Fixtures <span>→</span>
+                </a>
+            </article>
+
+
+            <article class="card">
+                <div class="card-icon">📊</div>
+
+                <h3>Performance Records</h3>
+
+                <p>
+                    Record batting, bowling and fielding
+                    performances after every match.
+                </p>
+
+                <a class="card-link" th:href="@{/performances}">
+                    Record Performance <span>→</span>
+                </a>
+            </article>
+
+
+            <article class="card">
+                <div class="card-icon">📈</div>
+
+                <h3>Player Analytics</h3>
+
+                <p>
+                    Analyse run scorers, wicket takers,
+                    batting averages and bowling economy.
+                </p>
+
+                <a class="card-link" th:href="@{/statistics}">
+                    Analyse Statistics <span>→</span>
+                </a>
+            </article>
+
+        </section>
+
+
+        <!-- COACH ACCESS NOTICE -->
+
+        <section class="coach-notice">
+
+            <div class="notice-icon">🎯</div>
+
+            <div>
+                <h3>Coaching Access</h3>
+
+                <p>
+                    You have coaching privileges within DBS Cricket Hub.
+                    You can manage cricket operations, players, teams,
+                    matches and performance records. Administrator-only
+                    user account management remains restricted.
+                </p>
+            </div>
+
+        </section>
+
+
+        <footer>
+            © 2026 <span>DBS Cricket Hub</span> |
+            Coaching & Performance Centre
+        </footer>
+
+    </main>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,609 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Record Performance | DBS Cricket Hub</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #07131d;
+            --sidebar: #091a26;
+            --panel: #102535;
+            --panel-light: #153044;
+            --green: #b8f36b;
+            --blue: #38bdf8;
+            --text: #f1f5f9;
+            --muted: #91a4b5;
+            --border: rgba(255,255,255,0.09);
+            --red: #fb7185;
+            --purple: #c4b5fd;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+        }
+
+        .topbar {
+            min-height: 76px;
+            padding: 0 6%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--sidebar);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-icon {
+            width: 42px;
+            height: 42px;
+            display: grid;
+            place-items: center;
+            background: rgba(184,243,107,0.12);
+            border: 1px solid rgba(184,243,107,0.25);
+            border-radius: 12px;
+            font-size: 23px;
+        }
+
+        .brand-name {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 25px;
+            font-weight: 800;
+            letter-spacing: 1px;
+        }
+
+        .brand-name span {
+            color: var(--green);
+        }
+
+        .top-label {
+            color: var(--muted);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 2px;
+        }
+
+        .container {
+            width: min(900px, 92%);
+            margin: 45px auto;
+        }
+
+        .breadcrumb {
+            color: var(--muted);
+            font-size: 13px;
+            margin-bottom: 22px;
+        }
+
+        .breadcrumb a {
+            color: var(--green);
+            text-decoration: none;
+        }
+
+        .page-heading {
+            margin-bottom: 28px;
+        }
+
+        .eyebrow {
+            color: var(--green);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 2.5px;
+            text-transform: uppercase;
+            margin-bottom: 9px;
+        }
+
+        h1 {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: clamp(36px, 5vw, 46px);
+            line-height: 1;
+            text-transform: uppercase;
+        }
+
+        .subtitle {
+            color: var(--muted);
+            font-size: 14px;
+            margin-top: 12px;
+            line-height: 1.6;
+        }
+
+        .form-card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        .card-header {
+            padding: 23px 27px;
+            background: rgba(255,255,255,0.025);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .card-header h2 {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 23px;
+            text-transform: uppercase;
+        }
+
+        .card-header p {
+            color: var(--muted);
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        .form-body {
+            padding: 28px;
+        }
+
+        .message {
+            background: rgba(251,113,133,0.09);
+            border: 1px solid rgba(251,113,133,0.25);
+            color: var(--red);
+            padding: 13px 16px;
+            border-radius: 9px;
+            margin-bottom: 24px;
+            font-size: 13px;
+        }
+
+        .section-heading {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 27px 0 20px;
+            padding-bottom: 13px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .section-heading:first-child {
+            margin-top: 0;
+        }
+
+        .section-icon {
+            width: 37px;
+            height: 37px;
+            display: grid;
+            place-items: center;
+            border-radius: 10px;
+            font-size: 18px;
+        }
+
+        .batting .section-icon {
+            background: rgba(184,243,107,0.12);
+        }
+
+        .bowling .section-icon {
+            background: rgba(56,189,248,0.12);
+        }
+
+        .fielding .section-icon {
+            background: rgba(196,181,253,0.12);
+        }
+
+        .section-heading h3 {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 22px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .batting h3 { color: var(--green); }
+        .bowling h3 { color: var(--blue); }
+        .fielding h3 { color: var(--purple); }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 21px 18px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .full {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            color: #dce6ee;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .required {
+            color: var(--green);
+        }
+
+        input:not([type="checkbox"]), select {
+            width: 100%;
+            padding: 13px 15px;
+            background: #0a1b28;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            font-size: 13px;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        input::placeholder {
+            color: #617789;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--green);
+            box-shadow: 0 0 0 3px rgba(184,243,107,0.08);
+        }
+
+        select {
+            cursor: pointer;
+        }
+
+        select option {
+            background: var(--panel);
+            color: var(--text);
+        }
+
+        .help {
+            color: var(--muted);
+            font-size: 11px;
+            line-height: 1.5;
+        }
+
+        .checkbox-field {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 15px 17px;
+            background: rgba(184,243,107,0.06);
+            border: 1px solid rgba(184,243,107,0.17);
+            border-radius: 9px;
+            cursor: pointer;
+        }
+
+        .checkbox-field input {
+            width: 17px;
+            height: 17px;
+            accent-color: var(--green);
+            cursor: pointer;
+        }
+
+        .checkbox-field label {
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 12px;
+            padding-top: 23px;
+            margin-top: 30px;
+            border-top: 1px solid var(--border);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 13px 20px;
+            border-radius: 9px;
+            border: 1px solid transparent;
+            font-family: 'Inter', sans-serif;
+            font-size: 13px;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+
+        .btn-primary {
+            background: var(--green);
+            color: #14210b;
+        }
+
+        .btn-primary:hover {
+            background: #d0ff91;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: var(--panel-light);
+            color: var(--text);
+            border-color: var(--border);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--blue);
+            color: var(--blue);
+        }
+
+        .footer {
+            padding: 25px 6%;
+            margin-top: 60px;
+            border-top: 1px solid var(--border);
+            color: var(--muted);
+            text-align: center;
+            font-size: 11px;
+        }
+
+        @media (max-width: 600px) {
+            .topbar {
+                padding: 0 5%;
+            }
+
+            .top-label {
+                display: none;
+            }
+
+            .container {
+                width: 92%;
+                margin: 30px auto;
+            }
+
+            .form-body {
+                padding: 20px;
+            }
+
+            .card-header {
+                padding: 20px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .full {
+                grid-column: auto;
+            }
+
+            .form-actions {
+                flex-direction: column;
+            }
+
+            .form-actions .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="topbar">
+    <div class="brand">
+        <div class="brand-icon">🏏</div>
+        <div class="brand-name">DBS <span>CRICKET HUB</span></div>
+    </div>
+
+    <div class="top-label">PLAYER PERFORMANCE CENTRE</div>
+</header>
+
+<main class="container">
+
+    <div class="breadcrumb">
+        <a href="/">Dashboard</a> /
+        <a href="/performances">Performance Management</a> /
+        Record Performance
+    </div>
+
+    <section class="page-heading">
+        <div class="eyebrow">Player Analytics</div>
+
+        <h1 th:text="${performance.id == null ? 'Record Player Performance' : 'Edit Player Performance'}">
+            Record Player Performance
+        </h1>
+
+        <p class="subtitle">
+            Record individual batting, bowling and fielding statistics for a match.
+        </p>
+    </section>
+
+    <section class="form-card">
+
+        <div class="card-header">
+            <h2>Performance Report</h2>
+            <p>Enter the player's match statistics below.</p>
+        </div>
+
+        <div class="form-body">
+
+            <div th:if="${errorMessage}"
+                 class="message"
+                 th:text="${errorMessage}">
+            </div>
+
+            <form th:action="@{/performances}"
+                  th:object="${performance}"
+                  method="post">
+
+                <input type="hidden" th:field="*{id}">
+
+                <div class="form-grid">
+
+                    <div class="field full">
+                        <label for="playerId">
+                            Select Player <span class="required">*</span>
+                        </label>
+
+                        <select id="playerId" name="playerId" required>
+                            <option value="">Choose a player</option>
+
+                            <option th:each="player : ${players}"
+                                    th:value="${player.id}"
+                                    th:text="${player.fullName}"
+                                    th:selected="${performance.player != null and performance.player.id == player.id}">
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="field full">
+                        <label for="matchId">
+                            Select Match <span class="required">*</span>
+                        </label>
+
+                        <select id="matchId" name="matchId" required>
+                            <option value="">Choose a match</option>
+
+                            <option th:each="match : ${matches}"
+                                    th:value="${match.id}"
+                                    th:text="${match.homeTeam.teamName + ' vs ' + match.awayTeam.teamName + ' - ' + match.matchDate}"
+                                    th:selected="${performance.cricketMatch != null and performance.cricketMatch.id == match.id}">
+                            </option>
+                        </select>
+                    </div>
+
+                </div>
+
+                <div class="section-heading batting">
+                    <div class="section-icon">🏏</div>
+                    <h3>Batting Statistics</h3>
+                </div>
+
+                <div class="form-grid">
+
+                    <div class="field">
+                        <label for="runs">Runs Scored</label>
+                        <input type="number" id="runs"
+                               th:field="*{runs}" min="0" required>
+                    </div>
+
+                    <div class="field">
+                        <label for="ballsFaced">Balls Faced</label>
+                        <input type="number" id="ballsFaced"
+                               th:field="*{ballsFaced}" min="0" required>
+                    </div>
+
+                    <div class="field">
+                        <label for="fours">Fours</label>
+                        <input type="number" id="fours"
+                               th:field="*{fours}" min="0" required>
+                    </div>
+
+                    <div class="field">
+                        <label for="sixes">Sixes</label>
+                        <input type="number" id="sixes"
+                               th:field="*{sixes}" min="0" required>
+                    </div>
+
+                    <div class="field full">
+                        <div class="checkbox-field">
+                            <input type="checkbox" id="notOut"
+                                   th:field="*{notOut}">
+                            <label for="notOut">
+                                Batter remained not out
+                            </label>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="section-heading bowling">
+                    <div class="section-icon">🎯</div>
+                    <h3>Bowling Statistics</h3>
+                </div>
+
+                <div class="form-grid">
+
+                    <div class="field">
+                        <label for="wickets">Wickets Taken</label>
+                        <input type="number" id="wickets"
+                               th:field="*{wickets}" min="0" required>
+                    </div>
+
+                    <div class="field">
+                        <label for="ballsBowled">Balls Bowled</label>
+                        <input type="number" id="ballsBowled"
+                               th:field="*{ballsBowled}" min="0" required>
+
+                        <span class="help">
+                            Example: 26 balls = 4 overs and 2 balls.
+                        </span>
+                    </div>
+
+                    <div class="field">
+                        <label for="runsConceded">Runs Conceded</label>
+                        <input type="number" id="runsConceded"
+                               th:field="*{runsConceded}" min="0" required>
+                    </div>
+
+                </div>
+
+                <div class="section-heading fielding">
+                    <div class="section-icon">🧤</div>
+                    <h3>Fielding Statistics</h3>
+                </div>
+
+                <div class="form-grid">
+
+                    <div class="field">
+                        <label for="catches">Catches</label>
+                        <input type="number" id="catches"
+                               th:field="*{catches}" min="0" required>
+                    </div>
+
+                    <div class="field">
+                        <label for="runOuts">Run Outs</label>
+                        <input type="number" id="runOuts"
+                               th:field="*{runOuts}" min="0" required>
+
+                    </div>
+
+                    <div class="field">
+                        <label for="stumpings">Stumpings</label>
+                        <input type="number" id="stumpings"
+                               th:field="*{stumpings}" min="0" required>
+
+                    </div>
+
+                </div>
+
+                <div class="form-actions">
+
+                    <button type="submit" class="btn btn-primary">
+                        ✓ Save Performance
+                    </button>
+
+                    <a href="/performances" class="btn btn-secondary">
+                        Cancel
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+    </section>
+
+</main>
+
+<footer class="footer">
+    DBS CRICKET HUB · PLAYER PERFORMANCE MANAGEMENT
+</footer>
+
+</body>
+</html>

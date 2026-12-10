@@ -1,0 +1,657 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Player Registration | DBS Cricket Hub</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #07131d;
+            --sidebar: #091a26;
+            --panel: #102535;
+            --panel-light: #153044;
+            --green: #b8f36b;
+            --blue: #38bdf8;
+            --text: #f1f5f9;
+            --muted: #91a4b5;
+            --border: rgba(255,255,255,0.10);
+            --red: #fb7185;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        header {
+            min-height: 78px;
+            padding: 14px 5%;
+            background: var(--sidebar);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-icon {
+            width: 44px;
+            height: 44px;
+            display: grid;
+            place-items: center;
+            background: var(--green);
+            color: #10200b;
+            border-radius: 11px;
+            font-size: 24px;
+        }
+
+        .brand h2 {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 24px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .brand p {
+            color: var(--muted);
+            font-size: 10px;
+            margin-top: 3px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        nav {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        nav a {
+            color: #b5c5d1;
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+
+        nav a:hover,
+        nav a.active {
+            color: var(--green);
+        }
+
+        main {
+            max-width: 1050px;
+            margin: 40px auto;
+            padding: 0 22px;
+        }
+
+        .page-heading {
+            margin-bottom: 25px;
+        }
+
+        .eyebrow {
+            color: var(--green);
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .page-heading h1 {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 39px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .page-heading p {
+            color: var(--muted);
+            font-size: 13px;
+            margin-top: 7px;
+            line-height: 1.7;
+        }
+
+        .form-card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        .form-header {
+            padding: 23px 28px;
+            background: linear-gradient(110deg, #15364a, #102535);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .form-icon {
+            width: 48px;
+            height: 48px;
+            display: grid;
+            place-items: center;
+            background: rgba(184,243,107,0.11);
+            border: 1px solid rgba(184,243,107,0.2);
+            border-radius: 12px;
+            font-size: 24px;
+        }
+
+        .form-header h2 {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 24px;
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+        }
+
+        .form-header p {
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 4px;
+        }
+
+        .form-body {
+            padding: 30px;
+        }
+
+        .section-heading {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 21px;
+        }
+
+        .section-heading span {
+            width: 27px;
+            height: 27px;
+            display: grid;
+            place-items: center;
+            border-radius: 8px;
+            background: rgba(184,243,107,0.10);
+            color: var(--green);
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .section-heading h3 {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 20px;
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 21px;
+        }
+
+        .form-group {
+            min-width: 0;
+        }
+
+        .form-group.full {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            display: block;
+            color: #d8e2e9;
+            font-size: 11px;
+            font-weight: 700;
+            margin-bottom: 9px;
+        }
+
+        .required {
+            color: var(--green);
+        }
+
+        input,
+        select {
+            width: 100%;
+            height: 48px;
+            padding: 0 14px;
+            background: #091b29;
+            color: var(--text);
+            border: 1px solid #304654;
+            border-radius: 8px;
+            outline: none;
+            font-family: 'Inter', sans-serif;
+            font-size: 12px;
+            transition: 0.2s;
+        }
+
+        input::placeholder {
+            color: #708594;
+        }
+
+        select {
+            cursor: pointer;
+        }
+
+        select option {
+            background: #102535;
+            color: white;
+        }
+
+        input:focus,
+        select:focus {
+            border-color: var(--green);
+            box-shadow: 0 0 0 3px rgba(184,243,107,0.09);
+        }
+
+        .field-error {
+            color: var(--red);
+            font-size: 11px;
+            margin-top: 7px;
+            min-height: 14px;
+        }
+
+        .form-divider {
+            height: 1px;
+            background: var(--border);
+            margin: 30px 0;
+        }
+
+        .form-note {
+            margin-top: 25px;
+            padding: 15px 17px;
+            border-radius: 9px;
+            background: rgba(56,189,248,0.06);
+            border: 1px solid rgba(56,189,248,0.16);
+            color: #a9bdcb;
+            font-size: 11px;
+            line-height: 1.7;
+        }
+
+        .form-note strong {
+            color: var(--blue);
+        }
+
+        .account-note {
+            margin-bottom: 20px;
+            padding: 13px 15px;
+            border-radius: 9px;
+            background: rgba(184,243,107,0.07);
+            border: 1px solid rgba(184,243,107,0.2);
+            color: #c9dfa9;
+            font-size: 11px;
+            line-height: 1.7;
+        }
+
+        .error-message {
+            padding: 13px 16px;
+            margin-bottom: 22px;
+            border-radius: 9px;
+            background: rgba(251,113,133,0.10);
+            border: 1px solid rgba(251,113,133,0.3);
+            color: #ff9eae;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .form-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 28px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            min-height: 45px;
+            padding: 0 21px;
+            border-radius: 8px;
+            font-family: 'Inter', sans-serif;
+            font-size: 11px;
+            font-weight: 800;
+            text-decoration: none;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-primary {
+            background: var(--green);
+            color: #142312;
+            border: none;
+        }
+
+        .btn-primary:hover {
+            background: #d1ff91;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: var(--panel-light);
+            border: 1px solid var(--border);
+            color: var(--text);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--green);
+            color: var(--green);
+        }
+
+        footer {
+            border-top: 1px solid var(--border);
+            background: var(--sidebar);
+            text-align: center;
+            padding: 24px;
+            margin-top: 65px;
+            color: #8296a5;
+            font-size: 11px;
+            letter-spacing: 1px;
+        }
+
+        footer strong {
+            color: var(--green);
+        }
+
+        @media (max-width: 750px) {
+            header {
+                align-items: flex-start;
+                flex-direction: column;
+                padding: 16px 5%;
+            }
+
+            nav {
+                gap: 14px;
+            }
+
+            main {
+                margin-top: 28px;
+                padding: 0 15px;
+            }
+
+            .page-heading h1 {
+                font-size: 33px;
+            }
+
+            .form-body {
+                padding: 22px;
+            }
+        }
+
+        @media (max-width: 520px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+
+            .form-group.full {
+                grid-column: auto;
+            }
+
+            .form-actions {
+                flex-direction: column;
+            }
+
+            .form-actions .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+
+    <div class="brand">
+        <div class="brand-icon">🏏</div>
+        <div>
+            <h2>DBS Cricket Hub</h2>
+            <p>Cricket Club Management System</p>
+        </div>
+    </div>
+
+    <nav>
+        <a href="/">Dashboard</a>
+        <a href="/players" class="active">Players</a>
+        <a href="/teams">Teams</a>
+        <a href="/matches">Matches</a>
+        <a href="/performances">Performances</a>
+        <a href="/statistics">Statistics</a>
+    </nav>
+
+</header>
+
+<main>
+
+    <section class="page-heading">
+        <div class="eyebrow">Club Operations / Players / Registration</div>
+        <h1>Player Registration</h1>
+        <p>Add a new player, update an existing profile or create a login account for an existing player.</p>
+    </section>
+
+    <section class="form-card">
+
+        <div class="form-header">
+            <div class="form-icon">👤</div>
+            <div>
+                <h2>Player Information</h2>
+                <p>Complete the details below to save the player record.</p>
+            </div>
+        </div>
+
+        <div class="form-body">
+
+            <div th:if="${accountError}"
+                 class="error-message"
+                 th:text="${accountError}">
+            </div>
+
+            <form th:action="@{/players}"
+                  th:object="${player}"
+                  method="post">
+
+                <input type="hidden" th:field="*{id}">
+
+                <!-- PERSONAL INFORMATION -->
+
+                <div class="section-heading">
+                    <span>01</span>
+                    <h3>Personal Information</h3>
+                </div>
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+                        <label for="fullName">Full Name <span class="required">*</span></label>
+                        <input type="text"
+                               id="fullName"
+                               th:field="*{fullName}"
+                               placeholder="Enter player's full name"
+                               autocomplete="name"
+                               required>
+
+                        <p class="field-error" th:errors="*{fullName}"></p>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email">Email Address <span class="required">*</span></label>
+                        <input type="email"
+                               id="email"
+                               th:field="*{email}"
+                               placeholder="player@example.com"
+                               autocomplete="email"
+                               required>
+
+                        <p class="field-error" th:errors="*{email}"></p>
+                    </div>
+
+                    <div class="form-group full">
+                        <label for="phone">Phone Number</label>
+                        <input type="text"
+                               id="phone"
+                               th:field="*{phone}"
+                               placeholder="Enter contact number"
+                               autocomplete="tel">
+                    </div>
+
+                </div>
+
+                <div class="form-divider"></div>
+
+                <!-- CRICKET INFORMATION -->
+
+                <div class="section-heading">
+                    <span>02</span>
+                    <h3>Cricket Information</h3>
+                </div>
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+                        <label for="playingRole">Playing Role <span class="required">*</span></label>
+
+                        <select id="playingRole" th:field="*{playingRole}" required>
+                            <option value="">Select Playing Role</option>
+                            <option value="Batter">Batter</option>
+                            <option value="Bowler">Bowler</option>
+                            <option value="All-rounder">All-rounder</option>
+                            <option value="Wicketkeeper">Wicketkeeper</option>
+                        </select>
+
+                        <p class="field-error" th:errors="*{playingRole}"></p>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="battingStyle">Batting Style</label>
+
+                        <select id="battingStyle" th:field="*{battingStyle}">
+                            <option value="">Select Batting Style</option>
+                            <option value="Right Handed">Right Handed</option>
+                            <option value="Left Handed">Left Handed</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group full">
+                        <label for="bowlingStyle">Bowling Style</label>
+
+                        <input type="text"
+                               id="bowlingStyle"
+                               th:field="*{bowlingStyle}"
+                               placeholder="e.g. Right-arm fast, Left-arm spin">
+                    </div>
+
+                </div>
+
+                <!-- LOGIN ACCOUNT INFORMATION -->
+
+                <div th:if="${!hasLoginAccount}">
+
+                    <div class="form-divider"></div>
+
+                    <div class="section-heading">
+                        <span>03</span>
+                        <h3>Player Login Credentials</h3>
+                    </div>
+
+                    <div class="account-note">
+                        <strong>Account creation:</strong>
+                        A separate PLAYER login account will be created and linked
+                        automatically using the email address entered above.
+                    </div>
+
+                    <div class="form-grid">
+
+                        <div class="form-group">
+                            <label for="username">
+                                Username <span class="required">*</span>
+                            </label>
+
+                            <input type="text"
+                                   id="username"
+                                   name="username"
+                                   placeholder="Enter a username"
+                                   autocomplete="off"
+                                   required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="temporaryPassword">
+                                Temporary Password <span class="required">*</span>
+                            </label>
+
+                            <input type="password"
+                                   id="temporaryPassword"
+                                   name="temporaryPassword"
+                                   placeholder="Minimum 8 characters"
+                                   minlength="8"
+                                   autocomplete="new-password"
+                                   required>
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div th:if="${hasLoginAccount}" class="account-note">
+                    <strong>Account already linked:</strong>
+                    This player already has a login account. Saving this form
+                    will update their player profile without creating another account.
+                </div>
+
+                <div class="form-note">
+                    <strong>Note:</strong> Fields marked with an asterisk (*) are required.
+                    Please ensure that the player's information is accurate before saving.
+                </div>
+
+                <div class="form-actions">
+
+                    <button type="submit" class="btn btn-primary">
+                        ✓ Save Player & Account
+                    </button>
+
+                    <a href="/players" class="btn btn-secondary">
+                        ← Cancel
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </section>
+
+</main>
+
+<footer>
+    <strong>DBS CRICKET HUB</strong><br>
+    Cricket Club Management System | Dublin Business School
+</footer>
+
+</body>
+</html>

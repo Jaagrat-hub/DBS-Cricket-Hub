@@ -1,0 +1,116 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Player Registration | DBS Cricket Hub</title>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            padding: 35px 15px;
+            min-height: 100vh;
+            font-family: Arial, sans-serif;
+            color: #f5f8f3;
+            background: linear-gradient(135deg, #06111d, #0b1e2b, #07131d);
+        }
+
+        .container {
+            max-width: 650px;
+            margin: auto;
+            padding: 35px;
+            background: #102434;
+            border: 1px solid #304654;
+            border-radius: 18px;
+        }
+
+        h1 { color: #b8f36b; margin-top: 0; }
+
+        p { color: #a4b3bc; line-height: 1.6; }
+
+        label {
+            display: block;
+            margin: 18px 0 8px;
+            font-weight: bold;
+            font-size: 13px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 13px;
+            border-radius: 8px;
+            border: 1px solid #405767;
+            background: #071522;
+            color: white;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 25px;
+            padding: 15px;
+            border: 0;
+            border-radius: 8px;
+            background: #b8f36b;
+            color: #142312;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .error { color: #ffaaaa; }
+        a { color: #b8f36b; }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <h1>Join DBS Cricket Hub 🏏</h1>
+    <p>Submit your player registration. Your application will be reviewed by the club administrator.</p>
+
+    <p class="error" th:if="${errorMessage}" th:text="${errorMessage}"></p>
+
+    <form th:action="@{/register}" th:object="${registration}" method="post">
+
+        <label>Full Name</label>
+        <input type="text" th:field="*{fullName}" required>
+        <p class="error" th:errors="*{fullName}"></p>
+
+        <label>Email Address</label>
+        <input type="email" th:field="*{email}" required>
+        <p class="error" th:errors="*{email}"></p>
+
+        <label>Phone Number</label>
+        <input type="tel" th:field="*{phone}">
+
+        <label>Playing Role</label>
+        <select th:field="*{playingRole}" required>
+            <option value="">Select your role</option>
+            <option value="Batsman">Batsman</option>
+            <option value="Bowler">Bowler</option>
+            <option value="All-Rounder">All-Rounder</option>
+            <option value="Wicket-Keeper">Wicket-Keeper</option>
+        </select>
+        <p class="error" th:errors="*{playingRole}"></p>
+
+        <label>Batting Style</label>
+        <select th:field="*{battingStyle}">
+            <option value="">Select batting style</option>
+            <option value="Right Handed">Right Handed</option>
+            <option value="Left Handed">Left Handed</option>
+        </select>
+
+        <label>Bowling Style</label>
+        <input type="text" th:field="*{bowlingStyle}"
+               placeholder="e.g. Right-arm fast, Left-arm spin">
+
+        <button type="submit">SUBMIT REGISTRATION</button>
+    </form>
+
+    <p><a th:href="@{/login}">Back to Login</a></p>
+
+</div>
+</body>
+</html>

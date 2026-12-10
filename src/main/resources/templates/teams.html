@@ -1,0 +1,526 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Team Management | DBS Cricket Hub</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #07131d;
+            --sidebar: #091a26;
+            --panel: #102535;
+            --panel-light: #153044;
+            --green: #b8f36b;
+            --blue: #38bdf8;
+            --text: #f1f5f9;
+            --muted: #91a4b5;
+            --border: rgba(255,255,255,0.09);
+            --red: #fb7185;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+        }
+
+        .topbar {
+            min-height: 76px;
+            padding: 0 6%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            background: var(--sidebar);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-icon {
+            width: 42px;
+            height: 42px;
+            display: grid;
+            place-items: center;
+            background: rgba(184,243,107,0.12);
+            border: 1px solid rgba(184,243,107,0.25);
+            border-radius: 12px;
+            font-size: 23px;
+        }
+
+        .brand-name {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 25px;
+            font-weight: 800;
+            letter-spacing: 1px;
+        }
+
+        .brand-name span {
+            color: var(--green);
+        }
+
+        .top-label {
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 2px;
+        }
+
+        .container {
+            width: min(1200px, 90%);
+            margin: 45px auto;
+        }
+
+        .breadcrumb {
+            color: var(--muted);
+            font-size: 13px;
+            margin-bottom: 22px;
+        }
+
+        .breadcrumb a {
+            color: var(--green);
+            text-decoration: none;
+        }
+
+        .page-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .eyebrow {
+            color: var(--green);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 2.5px;
+            text-transform: uppercase;
+            margin-bottom: 9px;
+        }
+
+        h1 {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: clamp(36px, 5vw, 48px);
+            line-height: 1;
+            text-transform: uppercase;
+        }
+
+        .subtitle {
+            color: var(--muted);
+            font-size: 14px;
+            margin-top: 12px;
+        }
+
+        .heading-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 18px;
+            border-radius: 9px;
+            border: 1px solid transparent;
+            font-family: 'Inter', sans-serif;
+            font-size: 13px;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+
+        .btn-primary {
+            background: var(--green);
+            color: #14210b;
+        }
+
+        .btn-primary:hover {
+            background: #d0ff91;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: var(--panel-light);
+            color: var(--text);
+            border-color: var(--border);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--blue);
+            color: var(--blue);
+        }
+
+        .message {
+            padding: 14px 17px;
+            margin-bottom: 15px;
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .success {
+            background: rgba(184,243,107,0.09);
+            border: 1px solid rgba(184,243,107,0.25);
+            color: var(--green);
+        }
+
+        .error {
+            background: rgba(251,113,133,0.09);
+            border: 1px solid rgba(251,113,133,0.25);
+            color: var(--red);
+        }
+
+        .table-panel {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            overflow: hidden;
+        }
+
+        .table-heading {
+            padding: 22px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .table-heading h2 {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 22px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .table-heading p {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 760px;
+        }
+
+        th {
+            padding: 16px 20px;
+            background: rgba(255,255,255,0.025);
+            color: var(--muted);
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.4px;
+            text-align: left;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 18px 20px;
+            border-top: 1px solid var(--border);
+            font-size: 13px;
+            color: #dce6ee;
+        }
+
+        tbody tr {
+            transition: background 0.2s ease;
+        }
+
+        tbody tr:hover {
+            background: rgba(255,255,255,0.025);
+        }
+
+        .team-id {
+            color: var(--muted);
+            font-weight: 600;
+        }
+
+        .team-name {
+            color: var(--text);
+            font-weight: 700;
+        }
+
+        .category {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 20px;
+            background: rgba(56,189,248,0.1);
+            color: var(--blue);
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .coach-name {
+            color: #cbd5e1;
+        }
+
+        .manage-link {
+            color: var(--green);
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .manage-link:hover {
+            color: white;
+        }
+
+        .actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .action-link,
+        .delete-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 8px 12px;
+            border-radius: 7px;
+            font-family: 'Inter', sans-serif;
+            font-size: 11px;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+
+        .action-link {
+            background: rgba(56,189,248,0.1);
+            color: var(--blue);
+            border: 1px solid rgba(56,189,248,0.15);
+        }
+
+        .action-link:hover {
+            background: rgba(56,189,248,0.2);
+        }
+
+        .delete-btn {
+            background: rgba(251,113,133,0.1);
+            color: var(--red);
+            border: 1px solid rgba(251,113,133,0.2);
+        }
+
+        .delete-btn:hover {
+            background: rgba(251,113,133,0.2);
+        }
+
+        .empty-state {
+            padding: 65px 20px;
+            text-align: center;
+        }
+
+        .empty-icon {
+            font-size: 38px;
+            margin-bottom: 15px;
+        }
+
+        .empty-state h3 {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 25px;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .empty-state p {
+            color: var(--muted);
+            font-size: 13px;
+            margin-bottom: 20px;
+        }
+
+        .footer {
+            padding: 25px 6%;
+            margin-top: 60px;
+            border-top: 1px solid var(--border);
+            color: var(--muted);
+            text-align: center;
+            font-size: 11px;
+        }
+
+        @media (max-width: 650px) {
+            .topbar {
+                padding: 0 5%;
+            }
+
+            .top-label {
+                display: none;
+            }
+
+            .container {
+                width: 92%;
+                margin: 30px auto;
+            }
+
+            .page-heading {
+                align-items: flex-start;
+            }
+
+            .heading-actions {
+                width: 100%;
+            }
+
+            .heading-actions .btn {
+                flex: 1;
+            }
+
+            .table-heading {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="topbar">
+    <div class="brand">
+        <div class="brand-icon">🏏</div>
+        <div class="brand-name">DBS <span>CRICKET HUB</span></div>
+    </div>
+
+    <div class="top-label">TEAM MANAGEMENT CENTRE</div>
+</header>
+
+<main class="container">
+
+    <div class="breadcrumb">
+        <a href="/">Dashboard</a> / Team Management
+    </div>
+
+    <section class="page-heading">
+        <div>
+            <div class="eyebrow">Club Operations</div>
+            <h1>Team Management</h1>
+            <p class="subtitle">Create, organise and manage your cricket squads.</p>
+        </div>
+
+        <div class="heading-actions">
+            <a href="/teams/new" class="btn btn-primary">
+                <span>＋</span> Create Team
+            </a>
+
+            <a href="/" class="btn btn-secondary">
+                ← Home
+            </a>
+        </div>
+    </section>
+
+    <div th:if="${successMessage}" class="message success"
+         th:text="${successMessage}"></div>
+
+    <div th:if="${errorMessage}" class="message error"
+         th:text="${errorMessage}"></div>
+
+    <section class="table-panel">
+
+        <div class="table-heading">
+            <h2>Registered Teams</h2>
+            <p>Club squad directory</p>
+        </div>
+
+        <div th:if="${not #lists.isEmpty(teams)}" class="table-wrapper">
+            <table>
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Team Name</th>
+                    <th>Category</th>
+                    <th>Coach</th>
+                    <th>Players</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+
+                <tbody>
+                <tr th:each="team : ${teams}">
+                    <td class="team-id" th:text="${team.id}"></td>
+
+                    <td class="team-name" th:text="${team.teamName}"></td>
+
+                    <td>
+                        <span class="category" th:text="${team.category}"></span>
+                    </td>
+
+                    <td class="coach-name" th:text="${team.coachName}"></td>
+
+                    <td>
+                        <a class="manage-link"
+                           th:href="@{/teams/{id}/players(id=${team.id})}">
+                            Manage Players →
+                        </a>
+                    </td>
+
+                    <td>
+                        <div class="actions">
+                            <a class="action-link"
+                               th:href="@{/teams/{id}/edit(id=${team.id})}">
+                                Edit
+                            </a>
+
+                            <form th:action="@{/teams/{id}/delete(id=${team.id})}"
+                                  method="post"
+                                  style="display:inline"
+                                  onsubmit="return confirm('Are you sure you want to delete this team?');">
+
+                                <button class="delete-btn" type="submit">
+                                    Delete
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div th:if="${#lists.isEmpty(teams)}" class="empty-state">
+            <div class="empty-icon">🏏</div>
+            <h3>No Teams Created Yet</h3>
+            <p>Your club does not have any registered teams. Create your first squad to get started.</p>
+
+            <a href="/teams/new" class="btn btn-primary">
+                ＋ Create First Team
+            </a>
+        </div>
+
+    </section>
+
+</main>
+
+<footer class="footer">
+    DBS CRICKET HUB · TEAM MANAGEMENT SYSTEM
+</footer>
+
+</body>
+</html>

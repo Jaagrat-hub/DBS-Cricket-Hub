@@ -1,0 +1,644 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>DBS Cricket Hub | Dashboard</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #07131d;
+            --sidebar: #091a26;
+            --panel: #102535;
+            --panel-light: #153044;
+            --green: #b8f36b;
+            --blue: #38bdf8;
+            --text: #f1f5f9;
+            --muted: #91a4b5;
+            --border: rgba(255,255,255,0.09);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        a {
+            color: inherit;
+        }
+
+        /* HEADER */
+
+        header {
+            min-height: 82px;
+            padding: 15px 5%;
+            background: var(--sidebar);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+        }
+
+        .brand-icon {
+            width: 46px;
+            height: 46px;
+            display: grid;
+            place-items: center;
+            background: var(--green);
+            color: #10200b;
+            border-radius: 12px;
+            font-size: 25px;
+        }
+
+        .brand h2 {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 25px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .brand p {
+            color: var(--muted);
+            font-size: 10px;
+            margin-top: 3px;
+            letter-spacing: 1.3px;
+            text-transform: uppercase;
+        }
+
+        nav {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 23px;
+        }
+
+        nav a {
+            color: #bdcbd5;
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+
+        nav a:hover {
+            color: var(--green);
+        }
+
+        /* HERO */
+
+        .hero {
+            position: relative;
+            overflow: hidden;
+            padding: 85px 7%;
+            background:
+                    radial-gradient(circle at 85% 50%, rgba(184,243,107,0.12), transparent 30%),
+                    linear-gradient(115deg, #102b3b, #0b1c2a 65%, #102b35);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .hero::after {
+            content: "🏏";
+            position: absolute;
+            right: 9%;
+            top: 50%;
+            transform: translateY(-50%) rotate(-18deg);
+            font-size: 190px;
+            opacity: 0.10;
+            pointer-events: none;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+            max-width: 760px;
+        }
+
+        .hero-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            background: rgba(184,243,107,0.09);
+            color: var(--green);
+            border: 1px solid rgba(184,243,107,0.25);
+            padding: 9px 15px;
+            border-radius: 30px;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 1.7px;
+            margin-bottom: 24px;
+        }
+
+        .hero-tag::before {
+            content: "";
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--green);
+            box-shadow: 0 0 10px var(--green);
+        }
+
+        .hero h1 {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: clamp(42px, 6vw, 72px);
+            line-height: 1;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+        }
+
+        .hero h1 span {
+            color: var(--green);
+        }
+
+        .hero p {
+            color: #b4c3ce;
+            font-size: 14px;
+            max-width: 660px;
+            line-height: 1.9;
+        }
+
+        .hero-line {
+            width: 65px;
+            height: 4px;
+            background: var(--green);
+            border-radius: 10px;
+            margin-top: 27px;
+        }
+
+        /* MAIN CONTENT */
+
+        .container {
+            max-width: 1250px;
+            margin: 55px auto;
+            padding: 0 25px;
+        }
+
+        .section-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 15px;
+            margin-bottom: 23px;
+        }
+
+        .section-heading h2 {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 30px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .section-heading p {
+            color: var(--muted);
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        .section-label {
+            color: var(--green);
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+
+        /* MANAGEMENT CARDS */
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .card {
+            position: relative;
+            overflow: hidden;
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            padding: 29px;
+            transition: 0.25s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            background: var(--panel-light);
+            border-color: rgba(184,243,107,0.4);
+        }
+
+        .card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 22px;
+        }
+
+        .card-icon {
+            width: 55px;
+            height: 55px;
+            display: grid;
+            place-items: center;
+            background: rgba(184,243,107,0.10);
+            border: 1px solid rgba(184,243,107,0.18);
+            border-radius: 13px;
+            font-size: 27px;
+        }
+
+        .card-number {
+            color: rgba(255,255,255,0.12);
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 42px;
+            font-weight: 800;
+        }
+
+        .card h3 {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 25px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 10px;
+        }
+
+        .card p {
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.8;
+            min-height: 48px;
+            margin-bottom: 23px;
+        }
+
+        .card a {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 17px;
+            background: var(--green);
+            color: #142312;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            transition: 0.2s;
+        }
+
+        .card a:hover {
+            background: #d1ff91;
+            transform: translateX(3px);
+        }
+
+        /* ABOUT SECTION */
+
+        .info-section {
+            margin-top: 30px;
+            padding: 32px;
+            background: linear-gradient(120deg, #102535, #0d202e);
+            border: 1px solid var(--border);
+            border-radius: 15px;
+        }
+
+        .info-heading {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            margin-bottom: 17px;
+        }
+
+        .info-icon {
+            width: 43px;
+            height: 43px;
+            display: grid;
+            place-items: center;
+            background: rgba(56,189,248,0.10);
+            border: 1px solid rgba(56,189,248,0.2);
+            border-radius: 11px;
+            font-size: 21px;
+        }
+
+        .info-section h2 {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 25px;
+            text-transform: uppercase;
+        }
+
+        .info-section p {
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.9;
+            margin-top: 10px;
+        }
+
+        /* FOOTER */
+
+        footer {
+            background: var(--sidebar);
+            border-top: 1px solid var(--border);
+            text-align: center;
+            padding: 27px 15px;
+            margin-top: 65px;
+            color: #8296a5;
+            font-size: 11px;
+            letter-spacing: 0.8px;
+            line-height: 2;
+        }
+
+        footer strong {
+            color: var(--green);
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 850px) {
+            header {
+                padding: 17px 4%;
+            }
+
+            nav {
+                gap: 15px;
+            }
+
+            .hero {
+                padding: 65px 6%;
+            }
+
+            .hero::after {
+                right: 3%;
+                font-size: 130px;
+            }
+        }
+
+        @media (max-width: 650px) {
+            header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            nav {
+                gap: 13px 17px;
+            }
+
+            .hero {
+                padding: 55px 6%;
+            }
+
+            .hero h1 {
+                font-size: 43px;
+            }
+
+            .hero::after {
+                display: none;
+            }
+
+            .container {
+                margin: 38px auto;
+                padding: 0 17px;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .card {
+                padding: 24px;
+            }
+
+            .section-heading {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .info-section {
+                padding: 24px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                scroll-behavior: auto !important;
+                transition: none !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+
+    <div class="brand">
+        <div class="brand-icon">🏏</div>
+        <div>
+            <h2>DBS Cricket Hub</h2>
+            <p>Cricket Club Management System</p>
+        </div>
+    </div>
+
+    <nav>
+        <a href="/">Dashboard</a>
+        <a href="/players">Players</a>
+        <a href="/teams">Teams</a>
+        <a href="/matches">Matches</a>
+        <a href="/performances">Performances</a>
+        <a href="/statistics">Statistics</a>
+    </nav>
+
+</header>
+
+<section class="hero">
+
+    <div class="hero-content">
+
+        <span class="hero-tag">CRICKET CLUB MANAGEMENT SYSTEM</span>
+
+        <h1>
+            Welcome to<br>
+            DBS <span>Cricket Hub.</span>
+        </h1>
+
+        <p>
+            Manage your cricket club from one central platform.
+            Organise players and teams, schedule matches, record
+            individual performances and analyse player statistics.
+            Everything your club needs, in one place.
+        </p>
+
+        <div class="hero-line"></div>
+
+    </div>
+
+</section>
+
+<main class="container">
+
+    <div class="section-heading">
+        <div>
+            <span class="section-label">Club Operations</span>
+            <h2>Management Dashboard</h2>
+            <p>Select a section to access the system's features.</p>
+        </div>
+    </div>
+
+    <section class="dashboard-grid">
+
+        <!-- PLAYER MANAGEMENT -->
+
+        <div class="card">
+
+            <div class="card-top">
+                <div class="card-icon">🏏</div>
+                <span class="card-number">01</span>
+            </div>
+
+            <h3>Player Management</h3>
+
+            <p>
+                Register new players, view player profiles,
+                update personal information and manage club members.
+            </p>
+
+            <a href="/players">Manage Players <span>→</span></a>
+
+        </div>
+
+        <!-- TEAM MANAGEMENT -->
+
+        <div class="card">
+
+            <div class="card-top">
+                <div class="card-icon">👥</div>
+                <span class="card-number">02</span>
+            </div>
+
+            <h3>Team Management</h3>
+
+            <p>
+                Create cricket teams, manage team information,
+                assign players and organise team membership.
+            </p>
+
+            <a href="/teams">Manage Teams <span>→</span></a>
+
+        </div>
+
+        <!-- MATCH MANAGEMENT -->
+
+        <div class="card">
+
+            <div class="card-top">
+                <div class="card-icon">📅</div>
+                <span class="card-number">03</span>
+            </div>
+
+            <h3>Match Management</h3>
+
+            <p>
+                Schedule upcoming fixtures, manage match details,
+                record results and track completed matches.
+            </p>
+
+            <a href="/matches">Manage Matches <span>→</span></a>
+
+        </div>
+
+        <!-- PLAYER PERFORMANCE -->
+
+        <div class="card">
+
+            <div class="card-top">
+                <div class="card-icon">📊</div>
+                <span class="card-number">04</span>
+            </div>
+
+            <h3>Player Performance</h3>
+
+            <p>
+                Record individual match performances including
+                runs, wickets, catches, fours and sixes.
+            </p>
+
+            <a href="/performances">Manage Performances <span>→</span></a>
+
+        </div>
+
+        <!-- STATISTICS -->
+
+        <div class="card">
+
+            <div class="card-top">
+                <div class="card-icon">🏆</div>
+                <span class="card-number">05</span>
+            </div>
+
+            <h3>Statistics & Rankings</h3>
+
+            <p>
+                Analyse player statistics, discover top run scorers,
+                compare wicket takers and view individual player records.
+            </p>
+
+            <a href="/statistics">View Statistics <span>→</span></a>
+
+        </div>
+
+    </section>
+
+    <!-- ABOUT DBS CRICKET HUB -->
+
+    <section class="info-section">
+
+        <div class="info-heading">
+            <div class="info-icon">ℹ️</div>
+            <h2>About DBS Cricket Hub</h2>
+        </div>
+
+        <p>
+            DBS Cricket Hub is a cricket club management application
+            designed to simplify the administration of cricket
+            activities. The system provides centralised management
+            of players, teams, matches and player performances.
+        </p>
+
+        <p>
+            Built using Java Spring Boot, PostgreSQL and Thymeleaf,
+            the application follows a structured backend architecture
+            with database integration and web-based management features.
+        </p>
+
+    </section>
+
+</main>
+
+<footer>
+    <strong>DBS CRICKET HUB</strong><br>
+    Cricket Club Management System | Dublin Business School
+</footer>
+
+</body>
+</html>
