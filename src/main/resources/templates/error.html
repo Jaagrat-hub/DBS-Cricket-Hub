@@ -1,0 +1,66 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Error | DBS Cricket Hub</title>
+    <style>
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #101820;
+            color: #ffffff;
+            font-family: Arial, sans-serif;
+        }
+
+        .error-container {
+            width: 90%;
+            max-width: 520px;
+            padding: 40px;
+            text-align: center;
+            background: #1b2835;
+            border-radius: 14px;
+            box-shadow: 0 10px 35px rgba(0,0,0,.3);
+        }
+
+        h1 {
+            color: #f0ad4e;
+            margin-bottom: 15px;
+        }
+
+        p {
+            color: #cbd5e1;
+            line-height: 1.6;
+        }
+
+        a {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 12px 24px;
+            background: #16865c;
+            color: white;
+            text-decoration: none;
+            border-radius: 7px;
+        }
+
+        a:hover {
+            background: #116b49;
+        }
+    </style>
+</head>
+<body>
+<div class="error-container">
+    <h1 th:text="${errorTitle}">Something Went Wrong</h1>
+
+    <p th:text="${errorMessage}">
+        An unexpected error occurred.
+    </p>
+
+    <a th:href="@{/}">Return to Home</a>
+</div>
+</body>
+</html>
